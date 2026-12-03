@@ -54,7 +54,7 @@ Déclaration demandée par le cours (outil et type de travail). Elle reprend cel
 | Consensus | Première base de sources ; le tri s'est fait ensuite dans la liste Awesome-AQA (§ 2) |
 | Claude (Anthropic) et Gemini (Google) | Structurer le plan, proposer et reformuler le texte, trier les relectures, vérifier les chiffres |
 | Claude (Anthropic) | Écriture des scripts (`analyse/`, `sources/generer_sources.py`, `paper/titres_cliquables.py`) ; nous en avons ensuite vérifié le fonctionnement |
-| Claude Code (Anthropic) | Mise en forme de ce dépôt (décembre 2026) : réorganisation des fichiers, réécriture du script d'analyse et de sa documentation sans changement des calculs, vérification de la reproductibilité |
+| Claude Code (Anthropic) | Mise en forme de ce dépôt (décembre 2026) : réorganisation des fichiers, réécriture du script d'analyse et de sa documentation sans changement des calculs, vérification de la reproductibilité ; script des graphiques et premier jet des slides de la présentation, repris du paper |
 
 Chaque proposition a été critiquée et validée par nous. Nous restons responsables de l'exactitude du texte, de l'existence des sources et de leur description.
 

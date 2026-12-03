@@ -1,0 +1,37 @@
+<svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plongeon schématique">
+<rect x="0" y="66" width="82" height="8" rx="3" fill="#6b6478"/>
+<rect x="8" y="74" width="14" height="190" fill="#d9c9fc"/>
+<rect x="0" y="262" width="240" height="38" fill="#ece4fe"/>
+<path d="M0 262 Q15 257 30 262 T60 262 T90 262 T120 262 T150 262 T180 262 T210 262 T240 262" fill="none" stroke="#bda3f6" stroke-width="3"/>
+<path d="M70 44 Q125 -20 160 258" fill="none" stroke="#bda3f6" stroke-width="1.5" stroke-dasharray="4 6"/>
+<g>
+<animateMotion dur="3s" repeatCount="indefinite" path="M70 44 Q125 -20 160 258" keyPoints="0;0;1;1" keyTimes="0;0.15;0.8;1" calcMode="linear"/>
+<g>
+<animateTransform attributeName="transform" type="rotate" values="0;0;860;860" keyTimes="0;0.15;0.8;1" dur="3s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.8;0.81;1" dur="3s" repeatCount="indefinite"/>
+<circle cx="0" cy="-17" r="6.5" fill="#6a3ec8"/>
+<path d="M0 -9 L0 8 M0 8 L-3 21 M0 8 L3 21 M0 -7 L-6 -19 M0 -7 L6 -19" stroke="#6a3ec8" stroke-width="5" stroke-linecap="round" fill="none"/>
+</g>
+</g>
+<g transform="translate(160 262) scale(2.2)" fill="#9d7aec">
+<ellipse cx="0" cy="0" rx="18" ry="5" opacity="0">
+<animate attributeName="opacity" values="0;0;0.8;0" keyTimes="0;0.8;0.84;1" dur="3s" repeatCount="indefinite"/>
+</ellipse>
+<circle cx="-12" cy="0" r="3.5" opacity="0">
+<animate attributeName="cy" values="0;0;-18;-2" keyTimes="0;0.8;0.9;1" dur="3s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;0;1;0" keyTimes="0;0.8;0.82;1" dur="3s" repeatCount="indefinite"/>
+</circle>
+<circle cx="-5" cy="0" r="3.5" opacity="0">
+<animate attributeName="cy" values="0;0;-28;-2" keyTimes="0;0.8;0.9;1" dur="3s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;0;1;0" keyTimes="0;0.8;0.82;1" dur="3s" repeatCount="indefinite"/>
+</circle>
+<circle cx="4" cy="0" r="3.5" opacity="0">
+<animate attributeName="cy" values="0;0;-24;-2" keyTimes="0;0.8;0.9;1" dur="3s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;0;1;0" keyTimes="0;0.8;0.82;1" dur="3s" repeatCount="indefinite"/>
+</circle>
+<circle cx="12" cy="0" r="3.5" opacity="0">
+<animate attributeName="cy" values="0;0;-16;-2" keyTimes="0;0.8;0.9;1" dur="3s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;0;1;0" keyTimes="0;0.8;0.82;1" dur="3s" repeatCount="indefinite"/>
+</circle>
+</g>
+</svg>

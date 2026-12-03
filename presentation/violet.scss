@@ -1,0 +1,172 @@
+/*-- scss:defaults --*/
+
+// Nuances de violet (du plus clair au plus foncé). Les graphiques de figures.py
+// utilisent $violet-600, $violet-300 et $violet-100.
+$violet-50: #f6f2ff;
+$violet-100: #ece4fe;
+$violet-200: #d9c9fc;
+$violet-300: #bda3f6;
+$violet-400: #9d7aec;
+$violet-500: #7f56dd;
+$violet-600: #6a3ec8;
+$violet-700: #5530a3;
+$violet-800: #40247b;
+$violet-900: #26154a;
+$gris: #6b6478;
+
+$body-bg: #ffffff;
+$body-color: $violet-900;
+$link-color: $violet-600;
+$presentation-heading-color: $violet-800;
+$presentation-heading-font-weight: 700;
+$presentation-font-size-root: 34px;
+$presentation-h2-font-size: 1.45em;
+
+/*-- scss:rules --*/
+
+// En-têtes : trait de soulignement violet dégradé.
+.reveal h2 {
+  padding-bottom: 0.25em;
+  margin-bottom: 0.7em;
+  border-bottom: 4px solid transparent;
+  border-image: linear-gradient(90deg, $violet-600, $violet-300 45%, transparent 85%) 1;
+}
+
+// Numéros dans des pastilles colorées : [1]{.num}
+.reveal .num {
+  display: inline-block;
+  min-width: 1.35em;
+  padding: 0.05em 0.35em;
+  margin-right: 0.35em;
+  border-radius: 0.3em;
+  background: $violet-600;
+  color: #fff;
+  text-align: center;
+  font-weight: 700;
+}
+.reveal .num.clair { background: $violet-200; color: $violet-900; }
+
+// Page de titre
+.reveal .quarto-title-block {
+  .title { color: $violet-800; font-size: 2.1em; }
+  .quarto-title-authors { color: $violet-900; }
+}
+.reveal .slides section#title-slide {
+  border-left: 14px solid $violet-600;
+  padding-left: 1em !important;
+}
+
+// Pied de page et numéro de slide
+.reveal .footer { color: $gris; font-size: 0.45em; }
+.reveal .slide-number {
+  background: $violet-600 !important;
+  color: #fff !important;
+  border-radius: 0.3em;
+  padding: 0.1em 0.45em;
+  font-weight: 700;
+}
+
+// Texte discret et grandes phrases
+.reveal .discret { color: $gris; font-size: 0.7em; }
+.reveal .fictif { color: $gris; font-size: 0.55em; font-style: italic; text-align: right; }
+.reveal .grand { font-size: 1.3em; font-weight: 700; color: $violet-800; }
+.reveal .accent { color: $violet-600; font-weight: 700; }
+.reveal .barre { color: $gris; text-decoration: line-through; }
+
+// Cartes
+.reveal .cartes {
+  margin-top: 1em;
+  display: flex;
+  gap: 0.6em;
+  align-items: stretch;
+  justify-content: center;
+}
+.reveal .carte {
+  flex: 1;
+  background: $violet-50;
+  border-top: 6px solid $violet-600;
+  border-radius: 0.4em;
+  padding: 0.7em 0.8em;
+  min-height: 4.5em;
+  font-size: 0.85em;
+  line-height: 1.3;
+}
+.reveal .carte.claire { border-top-color: $violet-300; }
+.reveal .carte .h {
+  display: block;
+  font-weight: 700;
+  margin: 0 0 0.3em 0;
+  font-size: 1.15em;
+  color: $violet-800;
+}
+.reveal .carte .formule {
+  font-size: 1.05em;
+  font-weight: 700;
+  color: $violet-600;
+}
+.reveal .carte .petit { color: $gris; font-size: 0.85em; }
+
+// Chaîne de blocs reliés par des flèches
+.reveal .chaine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  margin: 0.6em 0;
+}
+.reveal .bloc {
+  border-radius: 0.5em;
+  padding: 0.55em 0.7em;
+  text-align: center;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff;
+  min-width: 4.2em;
+}
+.reveal .bloc small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.6em;
+  margin-top: 0.25em;
+  opacity: 0.9;
+}
+.reveal .bloc.t1 { background: $violet-300; color: $violet-900; }
+.reveal .bloc.t2 { background: $violet-400; }
+.reveal .bloc.t3 { background: $violet-500; }
+.reveal .bloc.t4 { background: $violet-600; }
+.reveal .bloc.t5 { background: $violet-800; }
+.reveal .bloc.vide {
+  background: #fff;
+  color: $violet-800;
+  border: 3px dashed $violet-300;
+}
+// Pandoc enveloppe les éléments en ligne dans un <p> : on le rend transparent pour le flex.
+.reveal .chaine > p, .reveal .cartes > p { display: contents; }
+.reveal .chaine p { margin: 0; }
+.reveal .fleche { color: $violet-400; font-size: 1.4em; font-weight: 700; }
+
+// Pastilles (paliers, éléments détectés)
+.reveal .pastille {
+  display: inline-block;
+  padding: 0.15em 0.6em;
+  margin: 0.1em;
+  border-radius: 1em;
+  background: $violet-100;
+  color: $violet-800;
+  font-size: 0.8em;
+  font-weight: 700;
+}
+
+// Rapport d'explication
+.reveal .rapport {
+  background: $violet-50;
+  border-left: 6px solid $violet-600;
+  border-radius: 0.3em;
+  padding: 0.5em 0.8em;
+  font-size: 0.75em;
+}
+
+// Plongeurs animés (SVG)
+.reveal .plongeon img { max-height: 300px; width: auto; }
+.reveal .legende { text-align: center; font-size: 0.75em; line-height: 1.3; }
+.reveal .legende b { color: $violet-800; }

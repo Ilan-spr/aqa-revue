@@ -37,6 +37,7 @@ Ce que ce calcul montre, comment il est construit, ses contrôles et ses limites
 | [`analyse/`](analyse/) | `accord_juges.py` : le calcul original |
 | [`resultats/`](resultats/) | `accord_juges.txt` (sortie brute) et `RESULTATS.md` |
 | [`data/`](data/) | Vide : comment récupérer les annotations de MTL-AQA |
+| [`presentation/`](presentation/) | Slides de la présentation (Quarto) ; `figures.py` produit les graphiques à partir de `resultats/accord_juges.txt` et du Tab. 8 de Zhou et al. (`donnees/zhou_tab8.csv`, contrôlé contre le Tableau III du paper) |
 
 ## Reproduire le calcul
 
@@ -63,6 +64,16 @@ python analyse/accord_juges.py data/ | diff - resultats/accord_juges.txt && echo
 ```
 
 Environ 30 s. La graine est fixe (2026) : la sortie doit être identique à `resultats/accord_juges.txt`. Les empreintes des fichiers de données sont dans [`data/README.md`](data/README.md).
+
+Régénérer les graphiques puis les slides (Quarto 1.6 ou plus récent) :
+
+```bash
+python presentation/figures.py
+```
+
+```bash
+quarto render presentation/slides.qmd
+```
 
 Régénérer la liste des sources :
 

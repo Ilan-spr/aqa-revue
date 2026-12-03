@@ -19,3 +19,8 @@ __pycache__/
 
 # Windows (fichiers téléchargés)
 *:Zone.Identifier
+
+# Quarto (rendu des slides, régénérable)
+presentation/slides.html
+presentation/slides_files/
+.quarto/
