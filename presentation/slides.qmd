@@ -554,22 +554,66 @@ Avec les règles, le calcul est fidèle par construction, puisque l'explication 
 Et les grands modèles vision-langage généralistes ne sont pas un raccourci : en AQA, ils font à peine mieux que le hasard.
 :::
 
-## Ce que disent les résultats
+## Aucune méthode ne s'impose
 
-![](figures/benchmark.png){fig-align="center" width="74%"}
+[7 méthodes · 6 jeux de données · mêmes conditions d'entraînement]{.discret}
 
-[Le meilleur change avec le **sport** et la **durée des vidéos**.]{.accent}
+![](figures/benchmark.png){fig-align="center" width="82%"}
+
+::: {.fragment}
+[Le meilleur change avec le **sport**, la **durée**… et la **mesure**.]{.accent}
+:::
+
+[Hors de ce benchmark : FineParser, FineGrade et la stratégie 4.]{.fictif}
 
 ::: notes
 Orateur : Ilan.
 
-Pourquoi un graphique ici ? Parce que le tableau du paper ne montre pas la variation d'un entraînement à l'autre. Ce benchmark de Zhou et al. entraîne sept méthodes dans les mêmes conditions, trois fois, sur six jeux de données. Le point foncé est le meilleur de chaque jeu.
+Nous avons parcouru quatre stratégies. Que se passe-t-il quand on les met face à face, dans les mêmes conditions ?
 
-Le meilleur change à chaque fois. Les traits horizontaux montrent la variation d'un entraînement à l'autre : sur MTL-AQA, les meilleurs se tiennent de si près qu'on ne peut pas les départager. Sur les programmes longs, un modèle à paliers et un modèle à distribution passent devant.
+Chaque article choisit ses propres réglages. Zhou et al. ont donc réentraîné sept méthodes de la même façon, trois fois, sur six jeux de données. Le point foncé est le meilleur de chaque jeu. Ce benchmark ne couvre ni FineParser, ni FineGrade, ni les modèles explicables.
 
-Autre constat : quand on réentraîne une méthode dans les mêmes conditions que les autres, elle fait souvent moins bien que ce que ses auteurs annonçaient.
+En haut, des gestes courts. En plongeon, les meilleurs se tiennent de si près, comparé à la variation d'un entraînement à l'autre, qu'on ne peut pas les départager ; les méthodes contrastives mènent sur FineDiving, le modèle à graphes HGCN sur AQA-7, qui mélange sept sports.
 
-Une piste : une part du score tient simplement à la difficulté. Donner le DD au modèle l'améliore autant, voire plus, que l'idée propre à chaque méthode.
+En bas, les programmes longs : un modèle à paliers et un modèle à distribution passent devant, et les méthodes contrastives reculent, surtout en natation artistique.
+
+[Clic] Le vainqueur dépend même de la mesure : sur LOGO, GDLT classe le mieux, mais DAE se trompe le moins.
+
+Si on nous demande : la moyenne très basse de MUSDL en patinage vient d'un effondrement sur la note technique, pas d'une faiblesse générale.
+:::
+
+## Ce que les chiffres ne disent pas
+
+::: {.cartes}
+::: {.carte}
+[Annoncé ≠ reproduit]{.h}
+Réentraînée comme les autres, une méthode fait souvent **moins bien** que ce qu'annoncent ses auteurs.
+:::
+::: {.carte .claire}
+[Un écart n'est pas une cause]{.h}
+Trois pistes, **non démontrées** :<br>
+[part de la difficulté]{.pastille}
+[composante notée]{.pastille}
+[raccourcis]{.pastille}
+:::
+:::
+
+<br>
+
+::: {.fragment}
+[Mieux vaut le dire que sur-interpréter.]{.grand}
+:::
+
+::: notes
+Orateur : Ilan.
+
+Deux précautions avant de conclure.
+
+D'abord, les chiffres annoncés dans un article et ceux d'un réentraînement commun ne se valent pas. Exemple : CoRe annonçait sur AQA-7 nettement plus que ce que donne le benchmark commun. C'est pour cela que nous ne mettons jamais les deux côte à côte pour classer des méthodes.
+
+Ensuite, le benchmark montre des écarts, pas leurs causes. Trois pistes reviennent dans notre revue : la part de la note qui tient à la difficulté ; la nature de la composante notée, technique ou artistique ; et les raccourcis, quand le modèle regarde le décor plutôt que le geste. Aucune n'est démontrée par les données publiées.
+
+[Clic] Plutôt que d'attribuer chaque écart à un choix d'architecture, nous préférons le dire ouvertement.
 :::
 
 ## Notre calcul : un juge face aux modèles
@@ -713,7 +757,15 @@ Un modèle d'AQA n'est pas un juge objectif : c'est l'imitation d'un panel.
 [Clic] Son usage le plus réaliste aujourd'hui : l'aide à l'entraînement, où une note approximative avec un retour utile suffit. Assister les juges reste à valider en compétition.
 
 [Clic] Et à notre sens, les progrès viendront moins d'architectures plus complexes que de données plus riches, construites avec les fédérations : relier vidéos et feuilles de résultats, apprendre avec peu de notes, publier les notes individuelles.
+:::
 
+## {.fin}
+
+[Merci de votre attention]{.grand}
+
+[Des questions ?]{.accent}
+
+::: notes
 Merci, nous sommes prêts pour vos questions.
 :::
 

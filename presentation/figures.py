@@ -187,6 +187,8 @@ def benchmark():
     methodes = list(dict.fromkeys(l["methode"] for l in lignes))
     val = {(l["methode"], l["jeu"]): (float(l["srcc"]), float(l["ecart_type"])) for l in lignes}
     nom = lambda m: "T²CR" if m == "T2CR" else m
+    SPORT = {"MTL-AQA": "plongeon", "AQA-7": "sept sports", "FineDiving": "plongeon",
+             "RG": "gymnastique rythmique", "Fis-V": "patinage", "LOGO": "natation artistique"}
 
     # Contrôle : arrondi à 3 décimales = Tableau III du paper (bloc SRCC).
     srcc_tex = TEX[TEX.index("label{tab:bench}"):TEX.index("Erreur relative rMSE")]
@@ -198,7 +200,7 @@ def benchmark():
         if cellules != attendu:
             raise SystemExit(f"{m} : CSV {attendu} différent du Tableau III {cellules}")
 
-    fig, axes = plt.subplots(2, 3, figsize=(12, 6.4), sharey=True, gridspec_kw={"hspace": 0.6, "wspace": 0.08})
+    fig, axes = plt.subplots(2, 3, figsize=(12, 7), sharey=True, gridspec_kw={"hspace": 0.75, "wspace": 0.08})
     y = np.arange(len(methodes))[::-1]
     for ax, jeu in zip(axes.flat, jeux):
         meilleur = max(methodes, key=lambda m: val[(m, jeu)][0])
@@ -211,13 +213,17 @@ def benchmark():
         hi = max(val[(m, jeu)][0] + val[(m, jeu)][1] for m in methodes)
         marge = (hi - lo) * 0.08
         ax.set_xlim(lo - marge, min(1, hi + marge))
-        ax.set_title(f"{jeu}\n", fontsize=14)
-        ax.text(0.5, 1.04, f"meilleur : {nom(meilleur)}", transform=ax.transAxes, ha="center", fontsize=11, color=VIOLET)
+        ax.set_title(jeu, fontsize=14, pad=36)
+        ax.text(0.5, 1.115, SPORT[jeu], transform=ax.transAxes, ha="center", fontsize=11, color=TEXTE2)
+        ax.text(0.5, 1.025, f"meilleur : {nom(meilleur)}", transform=ax.transAxes, ha="center", fontsize=11, color=VIOLET)
         ax.grid(axis="y", visible=False)
         ax.tick_params(axis="x", labelsize=12)
         virgules(ax, y=False)
     axes[0, 0].set_yticks(y, [nom(m) for m in methodes])
     axes[1, 0].set_yticks(y, [nom(m) for m in methodes])
+    for ligne, titre in ((0, "Gestes courts"), (1, "Programmes longs")):
+        haut = axes[ligne, 0].get_position().y1
+        fig.text(0.02, haut + 0.12, titre, ha="left", va="bottom", fontsize=14, fontweight="bold", color=VIOLET)
     fig.text(0.5, 1.03, "SRCC, moyenne de trois entraînements ± un écart-type (Zhou et al., 2026, Tab. 8)",
              ha="center", va="bottom", fontsize=13, color=TEXTE)
     sauver(fig, "benchmark")
