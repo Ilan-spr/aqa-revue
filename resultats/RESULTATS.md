@@ -77,6 +77,7 @@ Les intervalles de confiance de la mesure [2] (DD seul et exécution seule) sont
 - **Le panel « sans lui » n'est pas indépendant du juge** : même compétition, même ordre de passage.
 - **Le DD est multiplié des deux côtés**, ce qui gonfle l'accord (0,9555 sans DD, 0,9724 avec). C'est voulu, pour comparer aux modèles qui reçoivent le DD.
 - **Seulement 15 compétitions** : l'intervalle de confiance par compétition est approximatif.
+- **Le test et l'entraînement des modèles viennent des mêmes compétitions.** Le jeu entier et le découpage de test comptent tous deux 15 compétitions : le découpage se fait par plongeon. Les modèles ont donc vu ces panels de juges pendant leur entraînement, ce qui joue plutôt en leur faveur dans la comparaison.
 - **Incertitude des modèles** : l'écart-type de CoRe d'un entraînement à l'autre est de 0,031 dans le benchmark de Zhou et al. La conclusion repose surtout sur T²CR, dont l'écart-type y est de 0,0012. L'intervalle de confiance ci-dessus ne couvre que l'incertitude côté juge.
 - **Le benchmark de Zhou et al. ne précise pas si les modèles reçoivent le DD** sur MTL-AQA ; seul le chiffre de CoRe (0,9512) est garanti avec DD.
 - **La fiabilité de Spearman-Brown** est calculée en Pearson, avec des juges supposés interchangeables et des erreurs indépendantes : c'est un ordre de grandeur.

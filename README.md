@@ -76,6 +76,6 @@ pdfLaTeX, puis BibTeX, puis deux fois pdfLaTeX, depuis `paper/` (ou sur Overleaf
 
 ## Usage de l'IA
 
-Consensus a fourni une première base de sources ; le tri s'est fait ensuite dans la liste Awesome-AQA. Les assistants Claude (Anthropic) et Gemini (Google) ont servi à structurer le plan, proposer et reformuler le texte, trier les relectures, et vérifier les chiffres et les scripts. La mise en forme de ce dépôt (réorganisation, réécriture du script et de sa documentation sans changement des calculs) a été faite avec Claude Code. Chaque proposition a été critiquée et validée par nous ; nous restons responsables de l'exactitude du texte et des sources. Détails : [`methode/METHODE.md`](methode/METHODE.md#7-usage-de-lia-générative).
+Consensus a fourni une première base de sources ; le tri s'est fait ensuite dans la liste Awesome-AQA. Les assistants Claude (Anthropic) et Gemini (Google) ont servi à structurer le plan, proposer et reformuler le texte, trier les relectures et vérifier les chiffres. Claude a écrit les scripts ; nous en avons ensuite vérifié le fonctionnement. La mise en forme de ce dépôt (réorganisation, réécriture du script et de sa documentation sans changement des calculs) a été faite avec Claude Code. Chaque proposition a été critiquée et validée par nous ; nous restons responsables de l'exactitude du texte et des sources. Détails : [`methode/METHODE.md`](methode/METHODE.md#7-usage-de-lia-générative).
 
 Les données de MTL-AQA et les articles cités restent la propriété de leurs auteurs.

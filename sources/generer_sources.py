@@ -46,7 +46,7 @@ for i, m in enumerate(matches):
         "author": field("author"),
         "title": field("title"),
         "year": field("year"),
-        "venue": field("booktitle") or field("journal") or field("note"),
+        "venue": field("booktitle") or field("journal") or field("howpublished") or field("note"),
         "link": link.group(1) if link else (("https://doi.org/" + field("doi")) if field("doi") else ""),
         "check": "% CHECK" in after,
     }

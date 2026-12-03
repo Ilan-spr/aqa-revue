@@ -36,8 +36,8 @@ Comment les modèles d'apprentissage profond d'évaluation de la qualité d'une 
 
 ## 5. Vérifications faites sur les sources
 
-- Chaque référence citée porte un lien en accès libre (arXiv, CVF, IJCAI, page d'auteur ou d'éditeur).
-- Les métadonnées (auteurs, titre, lieu, année, volume, pages) ont été contrôlées contre la page de l'éditeur ou d'arXiv ; les doutes restants sont signalés par `% CHECK` dans `paper/references.bib` et dans `sources/SOURCES.md`.
+- Chaque référence citée porte un lien (arXiv, CVF, IJCAI, page d'auteur ou d'éditeur), en accès libre sauf pour Emerson et al. (2009) : le lien mène à la notice RePEc, et le texte, sous abonnement, a été lu par l'accès de l'école.
+- Les métadonnées (auteurs, titre, lieu, année, volume, pages) ont été contrôlées contre la page de l'éditeur ou d'arXiv ; il ne reste aucun doute ouvert (aucune source « à vérifier » dans `sources/SOURCES.md`). Deux informations sont omises faute de confirmation : les pages de FineGrade et le DOI de DAE, pour lequel trois valeurs différentes circulent.
 - Les chiffres repris d'un article ont été relus dans l'article lui-même. Deux exemples où cette relecture a changé le texte : le gain d'USDL (0,8905 → 0,9066) est mesuré **sans** DD ; les SRCC de l'ablation de FineGrade sont mesurés contre la **note totale**, pas contre chaque sous-note.
 - Le tableau du benchmark de Zhou et al. a été relu en entier. Pour RG et Fis-V, plusieurs moyennes publiées ne correspondent pas à la moyenne de Fisher de leurs propres sous-catégories (par exemple CoRe en RG : 0,7348, sous chacun de ses quatre agrès). Le paper reprend les chiffres publiés et signale l'écart dans la légende du Tableau III.
 
@@ -52,7 +52,8 @@ Déclaration demandée par le cours (outil et type de travail). Elle reprend cel
 | Outil | Usage |
 | :--- | :--- |
 | Consensus | Première base de sources ; le tri s'est fait ensuite dans la liste Awesome-AQA (§ 2) |
-| Claude (Anthropic) et Gemini (Google) | Structurer le plan, proposer et reformuler le texte, trier les relectures, vérifier les chiffres et les scripts |
+| Claude (Anthropic) et Gemini (Google) | Structurer le plan, proposer et reformuler le texte, trier les relectures, vérifier les chiffres |
+| Claude (Anthropic) | Écriture des scripts (`analyse/`, `sources/generer_sources.py`, `paper/titres_cliquables.py`) ; nous en avons ensuite vérifié le fonctionnement |
 | Claude Code (Anthropic) | Mise en forme de ce dépôt (décembre 2026) : réorganisation des fichiers, réécriture du script d'analyse et de sa documentation sans changement des calculs, vérification de la reproductibilité |
 
 Chaque proposition a été critiquée et validée par nous. Nous restons responsables de l'exactitude du texte, de l'existence des sources et de leur description.
