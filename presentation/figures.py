@@ -9,7 +9,7 @@ Aucun chiffre n'est recopié à la main :
   - les deux exemples pédagogiques (SRCC et biais, étiquette souple) sont calculés ici et
     portent la mention « Exemple fictif » ; chacun est découpé en plusieurs images que la
     slide affiche l'une après l'autre ;
-  - le plongeur animé (SVG) est un schéma, sans donnée.
+  - le plongeur animé et le masque de FineParser (SVG) sont des schémas, sans donnée.
 
 Usage (depuis la racine du dépôt) : python presentation/figures.py
 Dépendances : numpy, scipy, matplotlib.
@@ -320,6 +320,44 @@ def plongeurs():
         print(f"figures/{nom}.svg")
 
 
+# ------------------------------------- 7. Masque de FineParser (schéma, SVG)
+# Même image avant et après le masque : le masque garde le plongeur et les éclaboussures
+# et efface le décor (tribunes, rampe, tremplin). Schéma, sans donnée.
+def masque(avec_decor):
+    decor = ""
+    if avec_decor:
+        tribunes = "".join(
+            f'<rect x="{x}" y="{y}" width="14" height="9" rx="2" fill="#cfcad8"/>'
+            for y in (14, 30, 46) for x in range(10, 250, 20))
+        decor = (
+            f'<rect x="0" y="0" width="260" height="62" fill="#efedf3"/>{tribunes}'
+            '<path d="M14 196 L62 92" stroke="#8f889c" stroke-width="5"/>'
+            '<path d="M24 196 L24 172 M38 196 L38 142 M52 196 L52 112" stroke="#8f889c" stroke-width="3"/>'
+            '<rect x="56" y="84" width="70" height="7" rx="3" fill="#6b6478"/>'
+            '<rect x="0" y="150" width="260" height="50" fill="#ece4fe"/>'
+            '<path d="M0 150 Q15 146 30 150 T60 150 T90 150 T120 150 T150 150 T180 150 T210 150 T240 150 T270 150"'
+            ' fill="none" stroke="#bda3f6" stroke-width="3"/>')
+    fond = "#ffffff" if avec_decor else "#26154a"
+    plongeur = ('<g transform="translate(170 138) rotate(180)">'
+                '<circle cx="0" cy="-17" r="6.5" fill="#6a3ec8"/>'
+                '<path d="M0 -9 L0 8 M0 8 L-2 22 M0 8 L2 22 M0 -7 L-3 -22 M0 -7 L3 -22" stroke="#6a3ec8"'
+                ' stroke-width="5" stroke-linecap="round" fill="none"/></g>')
+    gouttes = "".join(f'<circle cx="{170 + x}" cy="{150 + y}" r="3.5" fill="#9d7aec"/>'
+                      for x, y in [(-14, -10), (-7, -20), (6, -17), (14, -8)])
+    if not avec_decor:
+        plongeur = plongeur.replace("#6a3ec8", "#ffffff")
+        gouttes = gouttes.replace("#9d7aec", "#d9c9fc")
+    return (f'<svg viewBox="0 0 260 200" xmlns="http://www.w3.org/2000/svg" role="img" '
+            f'aria-label="{"Image brute" if avec_decor else "Image masquée"}">'
+            f'<rect width="260" height="200" rx="10" fill="{fond}"/>{decor}{plongeur}{gouttes}</svg>')
+
+
+def masques():
+    for nom, avec_decor in [("masque-avant", True), ("masque-apres", False)]:
+        (OUT / f"{nom}.svg").write_text(masque(avec_decor) + "\n", encoding="utf-8")
+        print(f"figures/{nom}.svg")
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     srcc_et_biais()
@@ -328,6 +366,7 @@ def main():
     juge_contre_modeles()
     part_difficulte()
     plongeurs()
+    masques()
 
 
 if __name__ == "__main__":

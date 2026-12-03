@@ -327,56 +327,166 @@ Limites : la référence a été notée par un panel, ses erreurs se transmetten
 Je passe la parole à Ilan pour la troisième stratégie.
 :::
 
-## [3]{.num} Suivre le règlement
+## [3]{.num} Construire le réseau à l'image du règlement
 
-::: {.chaine}
-[Vidéo]{.bloc .t1}
-[→]{.fleche}
-[Appel]{.bloc .t2}
-[Vol]{.bloc .t3}
-[Entrée]{.bloc .t4}
-[→]{.fleche}
-[comparées étape par étape à la référence]{.discret}
+::: {.repere}
+[Vidéo]{.actif} [→]{.fleche-mini} [Backbone]{.off} [→]{.fleche-mini} [Neck]{.actif} [→]{.fleche-mini} [Tête]{.off} [→]{.fleche-mini} [Note]{.off}
 :::
-[FineParser · plongeon]{.discret}
 
-::: {.fragment}
+<br>
+
+[Une note n'est pas une impression globale.]{.grand}
+
+<br>
+
 ::: {.chaine}
-[Vidéo]{.bloc .t1}
-[→]{.fleche}
-[*D̂* difficulté]{.bloc .t3}
-[+]{.fleche}
-[*Ê* exécution]{.bloc .t4}
+[Difficulté *D*<small>ce qui a été tenté</small>]{.bloc .t3}
+[+ ou ×]{.fleche}
+[Exécution *E*<small>ce qui a été réussi</small>]{.bloc .t4}
 [=]{.fleche}
-[*T̂*<small>note totale</small>]{.bloc .t5}
-:::
-[FineGrade · gymnastique]{.discret}
+[Note<small>selon le règlement</small>]{.bloc .t5}
 :::
 
+<br>
+
 ::: {.fragment}
-::: {.chaine}
-[excellent]{.pastille} [bon]{.pastille} [moyen]{.pastille}
-[→]{.fleche}
-[affiner dans le palier]{.bloc .vide}
-:::
-[GDLT, CoFInAl · paliers]{.discret}
+[On intègre cette structure **dans l'architecture du modèle**.]{.accent}
 :::
 
 ::: notes
 Orateur : Ilan.
 
-Troisième idée : faire suivre au modèle la structure du règlement.
+Une note n'est pas une impression globale : c'est le résultat d'un règlement, qui sépare ce qui a été tenté de ce qui a été réussi.
 
-FineParser, en plongeon, garde le plongeur et les éclaboussures grâce à un masque, et découpe le plongeon en étapes, comparées une à une à celles de la référence.
+Les deux stratégies précédentes traitaient la note comme un bloc : une distribution autour d'un nombre, ou un écart à une vidéo de référence. Mais un juge ne regarde pas une performance d'un seul tenant. Il applique un règlement qui compte des éléments précis, découpe le geste en étapes, et additionne ou multiplie une note de difficulté, D, et une note d'exécution, E.
 
-[Clic] FineGrade, en gymnastique, repère les éléments, estime la difficulté et l'exécution séparément, et impose que la note totale soit leur somme, comme le règlement.
+[Clic] La troisième stratégie intègre cette structure directement dans l'architecture du modèle. En haut à droite : elle agit sur l'entrée, la vidéo, et sur le neck, qui découpe le geste.
+:::
 
-[Clic] Variante sans règlement : les paliers de GDLT et CoFInAl. On classe d'abord le geste dans un palier, excellent, bon, moyen, puis on affine.
+## [3]{.num} FineParser : effacer le décor, aligner les étapes
 
-Apport net sur les programmes longs : FineGrade +0,037 sur GDLT. Faible sur le plongeon : FineParser +0,013 sur CoRe. Limite : le coût d'annotation, 312 256 masques pour FineParser, et le travail dépend du sport.
+::: {.repere}
+[Vidéo]{.actif} [→]{.fleche-mini} [Backbone]{.off} [→]{.fleche-mini} [Neck]{.actif} [→]{.fleche-mini} [Tête]{.off} [→]{.fleche-mini} [Note]{.off}
+:::
+
+::: {.avant-apres}
+<div>
+![](figures/masque-avant.svg)
+
+[image brute]{.legende}
+</div>
+
+[→]{.fleche}
+
+<div>
+![](figures/masque-apres.svg)
+
+[masque : plongeur et éclaboussures]{.legende}
+</div>
+:::
+
+::: {.fragment}
+::: {.etapes}
+[plongeon à noter]{.lib} [Impulsion]{.bloc .t2} [Vol]{.bloc .t3} [Entrée]{.bloc .t4}
+[]{.lib} [↕]{.lien} [↕]{.lien} [↕]{.lien}
+[référence]{.lib} [Impulsion]{.bloc .t1} [Vol]{.bloc .t1} [Entrée]{.bloc .t1}
+:::
+:::
+
+::: notes
+Orateur : Ilan.
+
+En plongeon, une vidéo de quelques secondes contient beaucoup de bruit visuel : tribunes, piscine, rampe d'escalier.
+
+Avec FineParser, plutôt que de demander au réseau de comparer deux vidéos entières, où le décor peut le distraire, on efface l'arrière-plan image par image : le masque ne garde que le plongeur et les éclaboussures.
+
+[Clic] Puis on aligne les phases du plongeon, impulsion, vol, entrée, avec celles de la vidéo de référence, avant de les comparer une à une.
+:::
+
+## [3]{.num} FineGrade : la formule du règlement dans le réseau
+
+::: {.repere}
+[Vidéo]{.actif} [→]{.fleche-mini} [Backbone]{.off} [→]{.fleche-mini} [Neck]{.actif} [→]{.fleche-mini} [Tête]{.off} [→]{.fleche-mini} [Note]{.off}
+:::
+
+[Gymnastique artistique : le règlement de la FIG sépare ce qui est **tenté** de la **propreté** de la réalisation.]{.discret}
+
+<br>
+
+::: {.branches}
+[Vidéo]{.bloc .t1} [→]{.fleche} <span class="elements">[élément 1]{.pastille}[élément 2]{.pastille}[élément 3]{.pastille}</span> [→]{.fleche} [*D̂*<small>difficulté</small>]{.bloc .t3}
+[Vidéo]{.bloc .t1} [→]{.fleche} [branche séparée]{.bloc .vide} [→]{.fleche} [*Ê*<small>exécution</small>]{.bloc .t4}
+:::
+
+::: {.fragment}
+::: {.chaine}
+[*D̂*]{.bloc .t3}
+[+]{.fleche}
+[*Ê*]{.bloc .t4}
+[=]{.fleche}
+[*T̂*<small>addition imposée</small>]{.bloc .t5}
+:::
+:::
+
+::: notes
+Orateur : Ilan.
+
+En gymnastique artistique, le règlement de la FIG sépare explicitement ce que l'athlète a tenté, la difficulté D, de la propreté de sa réalisation, l'exécution E.
+
+FineGrade construit le réseau à l'image exacte de cette addition. Le réseau repère les éléments de la routine et estime la difficulté de chacun pour former D chapeau. Il estime l'exécution dans une branche séparée, E chapeau.
+
+[Clic] Puis il impose l'addition réglementaire : T chapeau égale D chapeau plus E chapeau.
+:::
+
+## [3]{.num} Paliers : imiter le jugement en deux temps
+
+::: {.repere}
+[Vidéo]{.actif} [→]{.fleche-mini} [Backbone]{.off} [→]{.fleche-mini} [Neck]{.actif} [→]{.fleche-mini} [Tête]{.off} [→]{.fleche-mini} [Note]{.off}
+:::
+
+[Programmes longs, sans règlement détaillé dans les annotations · GDLT, CoFInAl]{.discret}
+
+<br>
+
+::: {.paliers}
+<div>
+[① choisir le palier]{.etape-num}
+
+::: {.pile}
+[excellent]{.bloc .t1}
+[bon]{.bloc .t5}
+[moyen]{.bloc .t1}
+:::
+</div>
+
+[→]{.fleche}
+
+::: {.fragment}
+[② affiner dans le palier]{.etape-num}
+
+<div class="echelle"></div>
+:::
+:::
+
+<br>
+
+[Sans formule officielle : la structure est **inspirée** du jugement, pas du règlement.]{.discret}
+
+::: notes
+Orateur : Ilan.
+
+Dernière variante : imiter des paliers de jugement, ce qu'on appelle le *grade decoupling*. Pour les programmes longs, où le règlement détaillé manque dans les annotations, GDLT et CoFInAl classent d'abord la performance dans un palier de qualité : excellent, bon, moyen.
+
+[Clic] Puis ils affinent la note à l'intérieur de ce palier, sans reproduire de formule officielle.
+
+Ces familles ne sont pas exclusives : nous classons chaque méthode selon son mécanisme principal face à la subjectivité. FineParser, par exemple, reprend la comparaison de CoRe, mais son apport est la structure du geste.
 :::
 
 ## [4]{.num} Expliquer la note
+
+::: {.repere}
+[Vidéo]{.off} [→]{.fleche-mini} [Backbone]{.off} [→]{.fleche-mini} [Neck]{.off} [→]{.fleche-mini} [Tête]{.off} [→]{.fleche-mini} [Note]{.actif}
+:::
 
 ::: {.chaine}
 [Vidéo]{.bloc .t1}
