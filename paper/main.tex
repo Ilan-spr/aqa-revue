@@ -1,0 +1,450 @@
+%% =============================================================================
+%%  main.tex  --  VERSION FRANÇAISE, plan recentré (novembre 2026)
+%%  Base : modèle Overleaf « IEEE Conference Template » (IEEEtran, option [conference])
+%%
+%%  UTILISATION SUR OVERLEAF
+%%   1. main.tex + references.bib dans le même dossier. Compilateur : pdfLaTeX
+%%      (bibliographie : BibTeX, style IEEEtran).
+%%   2. Nombres : virgule décimale. En mode maths, écrire $0,6$ (package icomma).
+%%   3. Limite : 8 pages références COMPRISES.
+%%
+%%  GLOSSAIRE APPLIQUÉ (à respecter en cas de modification)
+%%   note finale ............ score d'une performance (final score)
+%%   note individuelle ...... note d'un seul juge (judge's mark)
+%%   étiquette .............. valeur que le modèle doit apprendre (label)
+%%   vérité terrain ......... ground truth
+%%   coefficient de difficulté (DD) ... degree of difficulty
+%%   palier de qualité ...... grade (GDLT, CoFInAl) -- ne pas écrire « niveau »
+%%   vidéo de référence ..... exemplar (CoRe) -- ne pas écrire « exemple »
+%%   backbone, neck, tête ... conservés, expliqués une fois
+%%   raccourci .............. shortcut
+%% =============================================================================
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts % utile seulement pour \thanks
+
+% --- langue et encodage -------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\frenchsetup{StandardLists=true,IndentFirst=false} % garde les puces standard d'IEEEtran
+\usepackage{icomma}              % virgule décimale en mode maths
+
+% --- paquets du modèle Overleaf IEEE -------------------------------------------
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+% --- paquets supplémentaires ---------------------------------------------------
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,babel} % 'babel' : compatibilité TikZ / français
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16, /pgf/number format/use comma}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref} % liens cliquables dans la bibliographie (champ url)
+
+% --- libellés en français ------------------------------------------------------
+\addto\captionsfrench{%
+  \renewcommand{\tablename}{Tableau}%
+  \renewcommand{\figurename}{Fig.}%
+}
+\renewcommand{\IEEEkeywordsname}{Mots-clés}
+
+\raggedbottom % le blanc éventuel va en bas de colonne, pas entre les paragraphes
+
+\begin{document}
+
+\title{Apprendre de juges imparfaits : comment les modèles d'évaluation de la qualité d'action gèrent la subjectivité de la notation sportive}
+
+% (Ne pas écrire [Ville] juste après \\ : LaTeX lit [..] comme argument optionnel de \\.)
+\author{\IEEEauthorblockN{Ilan Springenfeld}
+\IEEEauthorblockA{\textit{Master, Data Science} \\
+\textit{HES-SO Master}\\
+Lausanne, Suisse \\
+ilan.springenfeld@master.hes-so.ch}
+\and
+\IEEEauthorblockN{Aurélien Boyer}
+\IEEEauthorblockA{\textit{Master, Software Engineering} \\
+\textit{HES-SO Master}\\
+Lausanne, Suisse \\
+aurelien.boyer@master.hes-so.ch}
+}
+
+\maketitle
+
+%% ============================================================================
+\begin{abstract}
+L'évaluation de la qualité d'une action (AQA, \emph{action quality assessment}) transforme la vidéo d'une performance en une note, avec l'espoir d'un arbitrage plus juste et d'un retour utile à l'entraînement. Dans les sports à juges, cette note est pourtant une opinion humaine : un panel applique un règlement, et ses notes sont bruitées et parfois biaisées. Un modèle d'AQA n'apprend donc pas la qualité d'un geste, il apprend à imiter un panel. Cette revue explique comment les modèles profonds composent avec cette subjectivité. Nous les organisons en quatre stratégies, selon l'endroit où elles la traitent : assouplir l'étiquette, noter par comparaison à une vidéo de référence, suivre le règlement officiel et expliquer la note. Aucune ne s'impose sur tous les sports, et les études publiées ne permettent pas de dire si les modèles perçoivent bien l'exécution, là où se loge pourtant la subjectivité. Sur les notes individuelles d'un jeu de données de plongeon, un juge seul s'accorde mieux avec le reste du panel que les meilleurs modèles. Ces modèles pourraient déjà aider à l'entraînement ; assister les juges reste à valider en compétition et, selon nous, les progrès viendront surtout de données plus riches, construites avec les fédérations.
+\end{abstract}
+
+\begin{IEEEkeywords}
+action quality assessment, sports à juges, subjectivité, incertitude des étiquettes, régression contrastive
+\end{IEEEkeywords}
+
+%% ============================================================================
+\section{Introduction}\label{sec:intro}
+En gymnastique, un système vidéo d'aide au jugement sert sur les dix agrès des championnats du monde depuis 2023~\cite{price2024mittr} : l'idée d'une note calculée par une machine n'est plus théorique. Un plongeon dure quelques secondes, et sept juges le notent aussitôt. Les deux notes individuelles les plus hautes et les deux plus basses sont écartées, et la note finale suit une règle simple~\cite{tang2020usdl} :
+\begin{equation}
+\text{note finale}=\mathrm{DD}\times(\text{somme des trois notes centrales}),
+\label{eq:plongeon}
+\end{equation}
+où DD est le coefficient de difficulté du plongeon ; par exemple, $(9,0+9,0+8,5)\times 3,8=100,70$. Prédire cette note depuis la vidéo est la tâche de l'\emph{action quality assessment} (AQA), formulée en 2014 par Pirsiavash et al.~\cite{pirsiavash2014}, puis étendue au geste chirurgical, à la rééducation et au fitness~\cite{zhou2026survey,yin2025decade}.
+
+L'AQA n'est pas de la reconnaissance d'action. Un modèle de reconnaissance distingue un plongeon d'un saut de cheval ; un modèle d'AQA doit distinguer un bon plongeon d'un plongeon à peine moins bon, filmés dans la même piscine et ne différant que par des détails subtils~\cite{yu2021core}. Surtout, ce que le modèle doit apprendre n'est pas une mesure mais une opinion. Mercier et Heiniger, qui ont analysé les notes de quatre années de compétitions internationales de gymnastique, décrivent le jugement comme un processus bruité, dans lequel la précision varie d'un juge à l'autre~\cite{mercier2019judging}.
+
+L'AQA est souvent présentée comme une alternative objective au jugement humain~\cite{zhou2026survey}, alors que chaque modèle est entraîné à reproduire les notes mêmes qu'il est censé remplacer. Nous montrons que les modèles se distinguent par l'endroit où ils traitent les défauts de la note, et qu'aucun ne s'impose partout, dans un domaine où les règles varient d'un sport à l'autre et où les données sont rares.
+
+Deux revues récentes couvrent le domaine plus largement. Yin et al.~\cite{yin2025decade} recensent 195 articles avec une méthode systématique et consacrent une sous-section au passage \og du subjectif à l'objectif\fg{} ; Zhou et al.~\cite{zhou2026survey} ajoutent un benchmark commun. Notre revue s'en distingue de trois façons : elle classe les méthodes selon l'endroit où elles traitent la subjectivité, et non selon leur architecture ; elle met ces méthodes en regard des études statistiques sur les juges humains ; elle mesure, sur les notes individuelles de MTL-AQA, l'accord entre juges auquel comparer un modèle. Nous posons trois questions :
+{\setlength{\topsep}{\baselineskip}\setlength{\partopsep}{0pt}
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item[\textbf{QR1}] D'où vient la subjectivité des notes, et en quoi diffère-t-elle selon les sports et leurs systèmes de notation ?
+\item[\textbf{QR2}] Quelles familles de modèles y répondent, et comment fonctionne chacune ?
+\item[\textbf{QR3}] Que montrent les résultats, et pourquoi aucun modèle n'est-il le meilleur partout ?
+\end{itemize}}
+\noindent La Section~\ref{sec:method} décrit notre méthode ; les Sections~\ref{sec:probleme}, \ref{sec:chaine}--\ref{sec:strategies} et~\ref{sec:resultats} répondent tour à tour aux trois questions ; les Sections~\ref{sec:discussion} à~\ref{sec:conclusion} discutent, ouvrent des pistes et concluent.
+
+
+%% ============================================================================
+\section{Méthode}\label{sec:method}
+Notre revue est narrative : plutôt que de recenser tous les travaux, nous avons retenu ceux qui éclairent notre question. Une recherche sur \href{https://consensus.app}{Consensus}, avec la requête \og \emph{How do deep learning models (such as Spatio-Temporal Transformers and GCNs) perform in Action Quality Assessment (AQA) for subjective sports scoring, and how do they integrate rule consistency and judge uncertainty?}\fg{}, a renvoyé une centaine d'articles et nous a menés à la liste Awesome-AQA~\cite{awesomeaqa}, qui accompagne la revue de Zhou et al.~\cite{zhou2026survey} et a été notre source principale. Le tri s'est fait en parcourant cette liste à la lumière de nos questions de recherche et des familles de modèles que nous avions définies, complété par la revue de Yin et al.~\cite{yin2025decade} et le suivi des citations.
+
+Nous avons privilégié les articles récents et les travaux importants du domaine, en particulier ceux qui portent sur les juges. Nous avons écarté le geste chirurgical, la rééducation et le fitness, où la note ne vient pas d'un panel appliquant un règlement. Le corpus, arrêté en novembre 2026, compte 39 sources. Nous avons utilisé Consensus pour la recherche d'articles, et les assistants Claude et Gemini pour structurer le plan, proposer et reformuler le texte, trier les relectures, et vérifier les chiffres et les scripts. Chaque proposition a été critiquée et validée par nous, et chaque source citée a été vérifiée.
+
+Nous distinguons deux sortes de chiffres : les chiffres \og annoncés\fg{} viennent de l'article d'origine, ceux du \og benchmark\fg{} de la réimplémentation de Zhou et al.~\cite{zhou2026survey} ; nous ne les mettons jamais côte à côte pour classer des méthodes. Nos calculs sur MTL-AQA (Section~\ref{sec:discussion}-B) utilisent ses annotations publiques ; le script est disponible sur \url{https://github.com/Ilan-spr/aqa-revue}. Nos interprétations sont signalées comme telles.
+
+%% ============================================================================
+\section{Juger est subjectif}\label{sec:probleme}
+
+\subsection{Des systèmes de notation différents}
+Le Tableau~\ref{tab:sports} compare les sports des jeux de données d'AQA. Presque tous les règlements évaluent deux choses, \emph{ce qui a été tenté} (la difficulté) et \emph{comment cela a été réalisé} (l'exécution), mais ils les combinent différemment : le plongeon les multiplie, la gymnastique les additionne, le Big Air utilise une formule plus complexe~\cite{parmar2019aqa7}. D'autres sports ajoutent des critères propres : la synchronisation de deux plongeurs, qui pèse plus que l'exécution, le temps de vol au trampoline~\cite{parmar2019aqa7}, ou une composante artistique en patinage~\cite{zhou2024cofinal}. Les règlements changent aussi d'une période à l'autre~\cite{parmar2019aqa7} : un modèle conçu pour la règle du plongeon ne convient pas tel quel à un programme de patinage.
+
+\begin{table}[t]
+\caption{Notation et données par sport, d'après~\cite{tang2020usdl,parmar2019aqa7,mercier2019judging,li2026finegrade,zhou2024cofinal,zhang2023logo} et les règlements~\cite{figmag2025,wa2025diving}. Entre parenthèses : nombre de vidéos.}
+\label{tab:sports}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{3.12cm}@{}}
+\toprule
+Sport & Comment c'est noté & Jeux de données \\
+\midrule
+Plongeon & 7 juges notent l'exécution ; somme des 3 notes centrales${}\times{}$\,difficulté (Éq.~\ref{eq:plongeon}) & MTL-AQA~(1\,412)~\cite{parmar2019mtl}\newline FineDiving~(3\,000)~\cite{xu2022finediving}\newline AQA-7~(370)~\cite{parmar2019aqa7} \\
+\addlinespace[4pt]
+Plongeon synchronisé & Idem, plus des juges de synchronisation, qui pèsent plus que l'exécution & AQA-7~(179) \\
+\addlinespace[4pt]
+Gymnastique artistique & Difficulté $D$ (valeur des éléments) + exécution $E$ (10 moins les déductions) & \mbox{FineGym-AQA}~(3\,516)~\cite{li2026finegrade}\newline AQA-7~(176) \\
+\addlinespace[4pt]
+Gymnastique rythmique & Même principe, sur 4 engins & RG~(1\,000)~\cite{zeng2020rg} \\
+\addlinespace[4pt]
+Trampoline & Difficulté, exécution, temps de vol & AQA-7~(83) \\
+\addlinespace[4pt]
+Big Air & Difficulté, exécution, amplitude, réception & AQA-7~(381) \\
+\addlinespace[4pt]
+Patinage artistique & Note technique (éléments) + composantes artistiques, moins les déductions & Fis-V~(500)~\cite{xu2019fisv} \\
+\addlinespace[4pt]
+Natation artistique & Trois sous-notes, combinées en une note finale & LOGO~(200)~\cite{zhang2023logo} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Des juges humains : bruit et biais}
+\textbf{Le bruit.} Deux juges qui regardent la même routine ne donnent pas la même note. Mercier et Heiniger modélisent l'erreur de jugement en gymnastique et constatent qu'elle n'est pas constante : les juges sont plus précis sur les meilleures performances que sur les routines moyennes~\cite{mercier2019judging}. Autrement dit, une note autour de 9,5 est plus fiable qu'une note autour de 6. Les juges notent vite, souvent sans ralenti, si bien que la fin d'une performance pèse davantage~\cite{yin2025decade}.
+
+\textbf{Les biais.} Mercier et Heiniger recensent plusieurs biais : national (mieux noter les athlètes de son pays), de position (passer en dernier aide), de conformité (s'aligner sur le panel) et de réputation~\cite{mercier2019judging}. Aux Jeux olympiques de 2000, des juges de plongeon ont favorisé les plongeurs de leur pays, dans un cas, assez pour que le classement des médailles ait pu changer~\cite{emerson2009}, et une revue récente le retrouve dans de nombreux sports à juges~\cite{nationalbias2025}. Mercier et Heiniger nuancent toutefois : l'agrégation tempère ces biais, et juger relève davantage de la compétence que du parti pris~\cite{mercier2019judging}.
+
+\textbf{Ce que font les fédérations.} Panels de plusieurs juges et élimination des notes extrêmes répondent déjà à la subjectivité ; la Fédération internationale de gymnastique (FIG) évalue en outre ses juges avec un outil statistique~\cite{mercier2019judging}.
+
+\subsection{Ce que cela implique pour l'apprentissage}
+\textbf{L'étiquette est une opinion agrégée.} Les jeux de données fournissent en général une seule note finale par vidéo, moyenne ou combinaison des notes de cinq à sept juges~\cite{parmar2019aqa7}. Le modèle ne voit donc ni le désaccord entre juges, ni la part de la difficulté et de l'exécution. MTL-AQA fait exception en publiant les sept notes individuelles et le DD~\cite{parmar2019mtl}, ce qui explique le poids du plongeon dans la recherche.
+
+\textbf{Les données sont rares.} Les jeux de données du Tableau~\ref{tab:sports} comptent de 200 à 3\,516 vidéos, loin de la reconnaissance d'action : Kinetics-400, sur lequel I3D est pré-entraîné, compte 400 classes de plus de 400 extraits chacune~\cite{carreira2017i3d}. Il faut repérer chaque action, relever les notes officielles, souvent recourir à des experts, et l'on ne peut pas découper une vidéo en plusieurs exemples, puisqu'une faute peut survenir à tout instant~\cite{parmar2019aqa7}. Yin et al. recensent 26 jeux de données publics, dont le plus grand dépasse à peine 20\,000 exemples~\cite{yin2025decade}. Avec si peu de données, un réseau profond apprend facilement des régularités sans rapport avec le geste.
+
+%% ============================================================================
+\section{Comment fonctionne un modèle d'AQA}\label{sec:chaine}
+\textbf{Une chaîne en trois étapes.} La plupart des systèmes partagent la même architecture~\cite{zhou2026survey}. Un \emph{backbone} (réseau de base) transforme la vidéo en caractéristiques numériques ; un module intermédiaire (\emph{neck}) relie les moments du mouvement entre eux ; une tête (\emph{head}) produit la note. Deux backbones dominent : I3D (\emph{Inflated 3D ConvNet})~\cite{carreira2017i3d}, un réseau convolutif 3D qui analyse de courts extraits, et le Video Swin Transformer~\cite{liu2022swin}, qui utilise l'auto-attention dans des fenêtres glissantes et gère mieux les vidéos longues. Les jeux notés étant trop petits, on pré-entraîne ces réseaux à \emph{classer} des actions sur de grands jeux comme Kinetics-400~\cite{carreira2017i3d}, puis on les adapte à la notation. Cet écart entre les deux tâches a un coût, que nous verrons en Section~\ref{sec:resultats}. Les entrées de type squelette~\cite{yan2018stgcn} ignorent le décor mais perdent, en plongeon, le tremplin et les éclaboussures que regardent les juges~\cite{xu2024fineparser}.
+
+\textbf{Comment on mesure la réussite.} La mesure principale est la corrélation de rang de Spearman (SRCC). Elle ne compare pas les notes elles-mêmes, mais les \emph{classements} : on range les performances de la meilleure à la moins bonne, une fois selon les juges, une fois selon le modèle, et l'on regarde si les deux ordres coïncident. Pour $n$ performances sans ex æquo, si $d_i$ est l'écart entre les deux rangs de la performance $i$,
+\begin{equation}
+\mathrm{SRCC}=1-\frac{6\sum_i d_i^2}{n(n^2-1)} .
+\label{eq:srcc}
+\end{equation}
+Le SRCC vaut 1 quand les deux classements sont identiques, 0 quand ils n'ont aucun lien et $-1$ quand ils sont inversés. Dans la Fig.~\ref{fig:srcc}, le modèle n'intervertit que deux plongeons sur quatre : $\sum_i d_i^2=2$ et le SRCC vaut $1-12/60=0,80$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small, x=0.88cm, y=0.62cm]
+\node[font=\small\bfseries] at (0.6,4.9) {Juges};
+\node[font=\small\bfseries] at (5.4,4.9) {Modèle};
+\foreach \r in {1,2,3,4}{
+  \node[text=gray] at (-1.1,5-\r-0.9) {rang \r};
+  \node[text=gray] at (7.1,5-\r-0.9) {rang \r};
+}
+% gauche : classement des juges
+\node[draw, rounded corners=2pt, minimum width=1.9cm, fill=blue!10] (jA) at (0.6,3.1) {A : 95};
+\node[draw, rounded corners=2pt, minimum width=1.9cm, fill=blue!10] (jB) at (0.6,2.1) {B : 80};
+\node[draw, rounded corners=2pt, minimum width=1.9cm, fill=blue!10] (jC) at (0.6,1.1) {C : 72};
+\node[draw, rounded corners=2pt, minimum width=1.9cm, fill=blue!10] (jD) at (0.6,0.1) {D : 65};
+% droite : classement du modèle
+\node[draw, rounded corners=2pt, minimum width=1.9cm, fill=gray!12] (mA) at (5.4,3.1) {A : 80};
+\node[draw, rounded corners=2pt, minimum width=1.9cm, fill=gray!12] (mC) at (5.4,2.1) {C : 66};
+\node[draw, rounded corners=2pt, minimum width=1.9cm, fill=gray!12] (mB) at (5.4,1.1) {B : 62};
+\node[draw, rounded corners=2pt, minimum width=1.9cm, fill=gray!12] (mD) at (5.4,0.1) {D : 30};
+\draw[thick] (jA.east)--(mA.west) node[midway, above, font=\footnotesize] {$d=0$};
+\draw[thick, orange!70!black] (jB.east)--(mB.west);
+\draw[thick, orange!70!black] (jC.east)--(mC.west);
+\node[font=\footnotesize, orange!70!black, fill=white, inner sep=1pt] at (3,2.45) {B et C : $d=1$};
+\draw[thick] (jD.east)--(mD.west) node[midway, below, font=\footnotesize] {$d=0$};
+\end{tikzpicture}
+\caption{Le SRCC compare deux classements. Ici, seuls B et C sont intervertis : le SRCC vaut 0,80. Il ne voit pas que le modèle sous-estime toutes les notes, de 6 à 35 points. Exemple fictif.}
+\label{fig:srcc}
+\end{figure}
+
+Cette mesure a un défaut, visible dans le même exemple : le modèle se trompe de 6 à 35 points sur chaque note, ce que le classement ne montre pas. Yu et al. donnent un cas limite : deux athlètes à 95 et 65 points, prédits à 80 et 30, donnent un SRCC parfait~\cite{yu2021core}. On complète donc le SRCC par une erreur quadratique relative (rMSE, \textit{relative mean squared error}), l'écart entre note prédite et note réelle rapporté à l'étendue des notes~\cite{zhou2026survey}. La FIG a fait le même constat pour ses juges : elle n'utilise plus le classement pour les évaluer, car un juge qui classe bien mais note toujours trop haut n'applique pas correctement le règlement~\cite{mercier2019judging}.
+
+%% ============================================================================
+\section{Quatre réponses à la subjectivité}\label{sec:strategies}
+
+La Figure~\ref{fig:overview} situe les quatre stratégies sur la chaîne et le Tableau~\ref{tab:synth} les résume. Elles ne localisent pas la subjectivité au même endroit : dans le flou de l'étiquette, dans la difficulté d'un jugement absolu, dans la structure du règlement ou dans l'opacité du verdict. Nous classons chaque méthode selon son mécanisme principal ; les familles ne sont pas exclusives : FineParser~\cite{xu2024fineparser} reprend la comparaison de CoRe (\emph{contrastive regression})~\cite{yu2021core}, mais son apport est la structure du geste. Elles sont apparues dans cet ordre : étiquette souple (2020), comparaison (2021), puis, de 2022 à 2026, règlement et explication. Chaque gain cité ci-dessous est mesuré par l'article d'origine face à ses propres références ; aucun ne s'accompagne d'un test montrant qu'il ne tient pas au hasard, et la plupart sont du même ordre que la variation d'un entraînement à l'autre (Section~\ref{sec:resultats}).
+
+\begin{table}[t]
+\caption{Les quatre stratégies.}
+\label{tab:synth}
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Stratégie & Subjectivité visée & Idée \\
+\midrule
+Assouplir l'étiquette \newline {\scriptsize USDL, MUSDL, DAE} & Flou de la note & Apprendre une distribution autour de la note plutôt qu'un nombre \\
+\addlinespace[4pt]
+Comparer \newline {\scriptsize CoRe, T$^2$CR} & Jugement absolu difficile & Prédire l'écart avec une vidéo dont la note est connue \\
+\addlinespace[4pt]
+Suivre le règlement \newline {\scriptsize FineParser, FineGrade ; paliers : GDLT, CoFInAl} & Structure du règlement & Séparer difficulté et exécution, puis appliquer la règle officielle \\
+\addlinespace[4pt]
+Expliquer \newline {\scriptsize NAE-AQA, NS-AQA, IRIS} & Verdict opaque & Justifier la note par un commentaire ou un calcul à règles \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  blk/.style={draw, rounded corners=2pt, minimum height=9mm, minimum width=2.3cm, align=center, fill=gray!12},
+  lab/.style={draw, rounded corners=2pt, minimum height=9mm, align=center, fill=blue!10},
+  strat/.style={draw, rounded corners=2pt, align=center, text width=3.2cm, fill=orange!12, inner sep=3pt},
+  arr/.style={-{Latex[length=2mm]}, thick},
+  dsh/.style={-{Latex[length=2mm]}, thick, dashed, orange!70!black}
+]
+% chaîne (y = 0)
+\node[blk] (vid)  at (0,0)    {Vidéo\\(RGB, masque,\\squelette)};
+\node[blk] (bb)   at (3.5,0)  {Backbone\\I3D, Video Swin};
+\node[blk] (neck) at (7,0)    {Neck\\fusion, découpage};
+\node[blk] (head) at (10.5,0) {Tête\\régression,\\classification};
+\node[blk] (out)  at (14,0)   {Note finale\\prédite};
+\draw[arr] (vid)--(bb); \draw[arr] (bb)--(neck); \draw[arr] (neck)--(head); \draw[arr] (head)--(out);
+% rangée du haut : stratégies 3, 2, 4
+\node[strat] (s3) at (3.5,2.2)  {\textbf{3. Suivre le règlement}\\FineParser, FineGrade,\\Rai et Kovashka\\(paliers : GDLT, CoFInAl)};
+\node[strat] (s2) at (10.5,2.2) {\textbf{2. Comparer}\\noter par rapport à une vidéo de référence\\CoRe, T$^2$CR};
+\node[strat] (s4) at (14,2.2)   {\textbf{4. Expliquer}\\justifier la note\\NAE-AQA, NS-AQA, IRIS};
+\draw[dsh] (s3.south) -- ++(0,-3mm) -| (vid.north);
+\draw[dsh] (s3.south) -- ++(0,-3mm) -| (neck.north);
+\draw[dsh] (s2.south) -- (head.north);
+\draw[dsh] (out.north) -- (s4.south);
+% rangée du bas : stratégie 1
+\node[lab]   (marks) at (3.5,-2.0)  {7 notes individuelles};
+\node[lab, text width=2.7cm] (label) at (7,-2.0) {Étiquette\\ $\mathrm{DD}\times{}$3 notes centrales};
+\node[strat] (s1)    at (10.5,-2.0) {\textbf{1. Assouplir l'étiquette}\\une distribution plutôt qu'un nombre\\USDL, MUSDL, DAE};
+\draw[arr] (marks)--(label); \draw[arr] (label)--(s1);
+\draw[dsh] (s1.north) -- (head.south) node[midway, right, black] {apprentissage};
+\end{tikzpicture}
+\caption{Où chaque stratégie agit sur la chaîne d'AQA. Les flèches en pointillé indiquent le point d'action : la façon d'apprendre l'étiquette (1), la comparaison dans la tête (2), la structure du réseau ou de ses entrées (3), la sortie (4).}
+\label{fig:overview}
+\end{figure*}
+
+\subsection{Assouplir l'étiquette : d'un nombre à une distribution}
+\textbf{Problème visé.} Sept juges donnent rarement exactement la même note. Forcer un réseau à produire exactement 100,70 revient à traiter une note bruitée comme une vérité.
+
+\textbf{Idée.} L'apprentissage de distributions d'étiquettes remplace la note par une distribution de probabilité autour d'elle, par exemple une cloche gaussienne. Le réseau apprend \og environ 100, à quelques points près\fg{} plutôt que \og exactement 100,70\fg{}.
+
+\textbf{Fonctionnement.} USDL (\emph{uncertainty-aware score distribution learning})~\cite{tang2020usdl} construit une cloche gaussienne centrée sur la note, de largeur fixe, et entraîne le réseau à produire une distribution aussi proche que possible de cette cloche ; l'écart entre les deux est mesuré par la divergence de Kullback-Leibler, une mesure classique de distance entre distributions. La note prédite est la plus probable. Sa variante multi-chemins, MUSDL (\emph{multi-path} USDL), va plus loin quand les notes individuelles existent : sept branches prédisent chacune la distribution d'une note de juge, puis le modèle applique la règle officielle de l'Éq.~(\ref{eq:plongeon}). DAE (\emph{distribution auto-encoder})~\cite{zhang2024dae} supprime la largeur fixe. Comme un auto-encodeur variationnel, le réseau prédit pour chaque vidéo une moyenne et une variance, une note et un degré de doute, et tire une note dans cette distribution grâce à l'astuce de reparamétrisation ; la perte tolère un grand doute quand le réseau se trompe, mais le pénalise pour qu'il n'en abuse pas. L'idée s'accorde avec les observations sur les juges, dont le désaccord varie selon la performance~\cite{mercier2019judging}. UD-AQA (\emph{uncertainty-driven} AQA)~\cite{zhou2022udaqa} modélise ce désaccord plus directement : un auto-encodeur variationnel conditionnel produit plusieurs notes plausibles, comme autant de juges, et les vidéos jugées incertaines pèsent moins dans l'apprentissage.
+
+\textbf{Ce que cela apporte.} Sans DD et face à une régression directe, la distribution aide peu sur un grand jeu de données homogène (+0,016 de SRCC sur MTL-AQA) et davantage sur un jeu petit et varié (+0,063 sur AQA-7)~\cite{tang2020usdl}. Elle ne demande aucune annotation supplémentaire, sauf MUSDL, qui exige les notes individuelles.
+
+\textbf{Ce que cela ne règle pas.} (i) Remplacer la cloche par un triangle change le résultat moyen d'au plus 0,013~\cite{tang2020usdl} : l'effet tient donc peut-être autant à un simple lissage de l'étiquette qu'à une vraie modélisation des juges. (ii) Les sept branches de MUSDL reçoivent les notes \emph{triées} : la branche $k$ apprend la $k$-ième plus petite note, non les habitudes d'un juge. (iii) Les auteurs de DAE indiquent retenir le meilleur score obtenu pendant l'entraînement~\cite{zhang2024dae} ; dans le benchmark commun, son SRCC sur AQA-7 est de 0,7916 au lieu des 0,8258 annoncés. La stratégie atténue le bruit sans le corriger.
+
+\subsection{Comparer : noter par rapport à une vidéo de référence}
+\textbf{Problème visé.} Donner une note absolue à un extrait de quelques secondes est difficile, pour un réseau comme pour un humain. Dire lequel de deux plongeons est le meilleur, et de combien, est plus facile.
+
+\textbf{Idée.} La régression contrastive ne prédit plus la note, mais l'écart avec une vidéo dont la note est connue.
+
+\textbf{Fonctionnement.} CoRe associe à chaque vidéo une vidéo de référence de même type (même DD sur MTL-AQA), les fait passer dans le même backbone, et prédit la différence de note ; la note finale est la note de la référence plus cette différence. Un arbre de régression (GART) procède comme au jeu du \og plus ou moins\fg{} : le premier nœud décide si la vidéo est meilleure ou moins bonne que la référence, les suivants resserrent l'intervalle. Au moment du test, dix vidéos de référence sont utilisées et les dix estimations sont moyennées. Une variante combine deux échelles de temps (T$^2$CR, \emph{two-path target-aware contrastive regression}~\cite{ke2024t2cr}).
+
+\textbf{Ce que cela apporte.} Face à la distribution, la comparaison apporte un gain net mais modeste : avec le DD, CoRe annonce 0,9512 sur MTL-AQA, contre 0,9273 pour MUSDL, soit +0,024~\cite{yu2021core}.
+
+\textbf{Ce que cela ne règle pas.} (i) La vidéo de référence a elle-même été notée par un panel, et la note prédite n'est que sa note plus un écart : les erreurs des juges se transmettent donc à la prédiction. À notre sens, moyenner dix références réduit le bruit, qui varie d'une note à l'autre, mais pas les biais que toutes ces notes partagent. (ii) Dans l'étude d'ablation de CoRe, un modèle simple qui connaît le DD atteint déjà 0,9381 ; la comparaison ajoute 0,0109 et l'arbre 0,0022~\cite{yu2021core}. (iii) Le coût est élevé : environ 47 heures d'entraînement sur MTL-AQA contre 11 pour MUSDL ou DAE, et 0,77~s par vidéo au lieu de 0,03~s~\cite{zhou2026survey}. Deux parades restent à tester : choisir des références sur lesquelles les juges s'accordent, ce que MTL-AQA permet, et pondérer les dix estimations selon cet accord (notre proposition).
+
+\subsection{Suivre le règlement}
+\textbf{Problème visé.} Une note n'est pas une impression globale : c'est le résultat d'un règlement, qui compte des éléments précis et sépare la difficulté de l'exécution. Un réseau qui prédit un seul nombre ignore cette structure.
+
+\textbf{Idée.} Construire le réseau à l'image du règlement.
+
+\textbf{Fonctionnement.} \emph{FineParser}~\cite{xu2024fineparser} reprend la comparaison de CoRe et lui ajoute deux analyseurs. Le premier, spatial, produit un masque qui garde le plongeur et les éclaboussures et efface le décor. Le second, temporel, découpe le plongeon en étapes, que le modèle compare une à une à celles de la vidéo de référence. \emph{FineGrade}~\cite{li2026finegrade} s'appuie sur FineGym-AQA, 3\,516 vidéos de gymnastique reliées aux feuilles de résultats officielles, qui donnent la difficulté $D$, l'exécution $E$ et le total $T$ de chaque routine. Le modèle repère les éléments de la routine, estime la difficulté de chacun, estime l'exécution dans une branche séparée, et impose la règle officielle :
+\begin{equation}
+\hat T=\hat D+\hat E .
+\label{eq:finegrade}
+\end{equation}
+Rai et Kovashka~\cite{rai2025} appliquent l'idée au patinage : un transformer isole les éléments du programme, et la note d'exécution de chacun est calculée selon un barème rédigé en langage naturel. Ces méthodes encodent la structure que le règlement impose : les étapes du plongeon, la formule $T=D+E$, le barème du patinage. D'autres s'en inspirent seulement. Pour les programmes longs, GDLT~\cite{xu2022gdlt} et CoFInAl~\cite{zhou2024cofinal} imitent une hiérarchie de jugement en deux temps, sans appliquer de règlement : ils classent d'abord la performance dans un palier de qualité (excellent, bon, moyen), puis affinent la note à l'intérieur de ce palier.
+
+\textbf{Ce que cela apporte.} Le gain est le plus net sur les programmes longs et structurés : FineGrade devance GDLT de 0,037 en gymnastique~\cite{li2026finegrade}, et Rai et Kovashka le devancent de 0,15 sur la note technique du patinage, face à un GDLT qu'ils ont réentraîné~\cite{rai2025}. Sur le plongeon, court, FineParser ne gagne que 0,013 sur CoRe~\cite{xu2024fineparser}. Séparer difficulté et exécution montre aussi ce que le modèle sait faire (Section~\ref{sec:resultats}).
+
+\textbf{Ce que cela ne règle pas.} (i) Le coût d'annotation est considérable : 312\,256 masques vérifiés par des annotateurs connaissant le plongeon pour FineParser~\cite{xu2024fineparser}, les limites et la valeur de chaque élément pour FineGrade. (ii) Le travail dépend du sport ; en gymnastique rythmique, faute de découpage, FineGrade se contente de segments uniformes~\cite{li2026finegrade}.
+
+\subsection{Expliquer : dire pourquoi}
+\textbf{Problème visé.} Une note sans justification ne peut être ni discutée ni corrigée. Yin et al. le soulignent : une communauté n'adoptera pas un juge artificiel incapable d'expliquer sa décision, surtout lorsqu'elle diffère de celle des juges humains~\cite{yin2025decade}.
+
+\textbf{Idée.} L'explication ne réduit pas la subjectivité, elle la rend visible. Deux voies existent : générer un commentaire, ou calculer la note à partir de règles explicites.
+
+\textbf{Fonctionnement.} \emph{NAE-AQA}~\cite{zhang2024nae} suit la première voie : un modèle qui associe vidéo et texte produit un commentaire qui nomme les éléments, critique l'exécution et donne la note. \emph{NS-AQA}~\cite{okamoto2024} suit la seconde. Des réseaux de neurones se bornent à extraire de la vidéo des éléments interprétables (position sur la plateforme, pose du plongeur image par image, éclaboussures), puis un programme fondé sur des règles calcule la note et produit un rapport détaillé. Le calcul est fidèle par construction, puisque l'explication \emph{est} le calcul ; les éléments qu'il reçoit ne le sont pas, car ils viennent de réseaux qui peuvent se tromper. \emph{IRIS}~\cite{matsuyama2023} applique ce principe au patinage : il découpe le programme, estime pour chaque élément l'écart à sa valeur de base officielle, puis additionne.
+
+\textbf{Ce que cela apporte.} L'apport principal n'est pas la précision mais la confiance : des experts ont préféré les rapports de NS-AQA à ceux d'approches purement neuronales~\cite{okamoto2024}, et des patineurs ont jugé que les explications d'IRIS augmentaient leur confiance dans la note~\cite{matsuyama2023}. Chez NAE-AQA, expliquer n'a pas coûté en précision : apprendre à commenter améliore même la note (+0,034 sur MTL-NAE, une version de MTL-AQA enrichie de commentaires)~\cite{zhang2024nae}.
+
+\textbf{Ce que cela ne règle pas.} (i) Les commentaires qui servent de vérité terrain à NAE-AQA sont des commentaires télévisés réécrits par ChatGPT, et non les feuilles de déductions des juges~\cite{zhang2024nae}. (ii) Les approches à règles exigent de formaliser le règlement de chaque sport. (iii) Les grands modèles vision-langage généralistes ne sont pas un raccourci : sur des benchmarks d'AQA, ils font à peine mieux que le hasard et prédisent une exécution correcte quelle que soit la vidéo~\cite{montefreitas2026}. (iv) Un rapport à règles ne vaut que ce que valent ses entrées : si la pose ou les éclaboussures sont mal détectées, il justifie fidèlement une note fausse.
+
+%% ============================================================================
+\section{Ce que disent les résultats}\label{sec:resultats}
+
+\subsection{Aucune méthode ne s'impose partout}
+Le Tableau~\ref{tab:bench} reprend le benchmark de Zhou et al.~\cite{zhou2026survey} : sept méthodes entraînées dans les mêmes conditions sur six jeux de données. Il ne couvre pas FineParser, FineGrade ni les modèles explicables. Le classement par l'erreur relative diffère parfois de celui par le SRCC : sur LOGO, GDLT classe le mieux et DAE se trompe le moins. Sur MTL-AQA, T$^2$CR, HGCN (\emph{hierarchical graph convolutional network}~\cite{zhou2023hgcn}) et CoRe se tiennent en 0,001, alors que l'écart-type de CoRe sur trois entraînements atteint 0,031 : ces méthodes ne se départagent pas. Les résultats reproduits sont en outre souvent inférieurs aux résultats annoncés : sur AQA-7, CoRe passe de 0,8401 à 0,7838~\cite{yu2021core,zhou2026survey}. Les méthodes contrastives mènent sur FineDiving, HGCN sur AQA-7, qui mélange sept sports. Sur les programmes longs (gymnastique rythmique, patinage, natation artistique), un modèle à paliers et un modèle à distribution passent devant, et les méthodes contrastives reculent, surtout en natation artistique. Le meilleur modèle dépend donc du sport et de la durée des vidéos. Le benchmark ne permet pas d'attribuer ces écarts à un choix de conception ; les sections suivantes proposent trois pistes, non démontrées : la part de la difficulté (VI-B), la nature de la composante notée (VI-C) et les raccourcis (VI-D).
+
+\begin{table}[t]
+\caption{Benchmark commun~\cite{zhou2026survey}, moyennes de trois entraînements. En gras : le meilleur de chaque colonne. La rMSE ne se compare qu'au sein d'une colonne. En RG et Fis-V, plusieurs moyennes publiées ne concordent pas avec les sous-catégories du même tableau (CoRe en RG : 0,735, sous chacun de ses quatre agrès) ; nous reprenons les chiffres publiés. \og{}Paliers\fg{} : hiérarchie de jugement sans règlement (V-C) ; HGCN (graphes) n'entre dans aucune stratégie.}
+\label{tab:bench}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}ll*{6}{c}@{}}
+\toprule
+Méthode & Famille & MTL & AQA-7 & FineD. & RG & Fis-V & LOGO \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{SRCC (plus haut = mieux)}} \\
+\addlinespace[2pt]
+MUSDL & Étiquette & 0,935 & 0,829 & 0,881 & 0,490 & 0,351 & 0,704 \\
+DAE &  & 0,950 & 0,792 & 0,935 & 0,741 & \textbf{0,745} & 0,670 \\
+\addlinespace[3pt]
+CoRe & Comparer & 0,952 & 0,784 & 0,941 & 0,735 & 0,725 & 0,585 \\
+T$^2$CR &  & \textbf{0,953} & 0,791 & \textbf{0,942} & 0,658 & 0,690 & 0,520 \\
+\addlinespace[3pt]
+GDLT & Paliers & 0,940 & 0,806 & 0,934 & \textbf{0,758} & 0,720 & \textbf{0,745} \\
+CoFInAl &  & 0,946 & 0,820 & 0,932 & 0,753 & 0,697 & 0,597 \\
+\addlinespace[3pt]
+HGCN & Graphes & 0,952 & \textbf{0,845} & 0,938 & 0,712 & 0,727 & 0,708 \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Erreur relative rMSE${}\times 100$ (plus bas = mieux)}} \\
+\addlinespace[2pt]
+MUSDL & Étiquette & 0,36 & 3,08 & 0,49 & 4,36 & 41,15 & 3,68 \\
+DAE &  & 0,29 & 3,48 & 0,27 & 2,70 & \textbf{1,81} & \textbf{3,57} \\
+\addlinespace[3pt]
+CoRe & Comparer & 0,30 & 2,86 & 0,24 & \textbf{2,22} & 1,84 & 4,78 \\
+T$^2$CR &  & \textbf{0,27} & 3,48 & \textbf{0,24} & 2,52 & 2,36 & 4,56 \\
+\addlinespace[3pt]
+GDLT & Paliers & 0,40 & \textbf{2,71} & 0,28 & 2,28 & 1,90 & 4,02 \\
+CoFInAl &  & 0,35 & 2,78 & 0,29 & 4,05 & 4,02 & 4,07 \\
+\addlinespace[3pt]
+HGCN & Graphes & 0,28 & 2,76 & 0,25 & 2,52 & 2,28 & 3,69 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Une part du score tient à la difficulté}
+La Figure~\ref{fig:dd}(a) reprend le tableau de résultats de CoRe~\cite{yu2021core} et place quatre méthodes sans, puis avec le coefficient de difficulté officiel, fourni en entrée. Le gain est du même ordre pour toutes, entre 0,0115 et 0,0185 de SRCC, soit, à notre lecture, autant ou plus que l'idée de modélisation propre à chaque méthode. La comparaison reste approximative, car les variantes \og sans DD\fg{} ne sont pas strictement identiques d'un article à l'autre. Ce gain ne montre pas que les modèles perçoivent la difficulté, mais qu'une information donnée, et non vue, améliore le classement. Cette information n'explique qu'une partie de la note : sur le découpage de test de MTL-AQA, le DD seul classe les plongeons à un SRCC de 0,56 face à la note finale, la somme des trois notes centrales d'exécution à 0,87 (notre calcul). En plongeon, l'exécution classe donc mieux les performances que la difficulté.
+
+La Figure~\ref{fig:dd}(b) porte sur un autre cas : en gymnastique, FineGrade reconnaît les éléments de la routine et en déduit la difficulté. Mesurées contre la note totale $T$, sa branche de difficulté seule atteint 0,701, sa branche d'exécution seule 0,469, le modèle complet 0,753~\cite{li2026finegrade}. Cela ne prouve pas que l'exécution soit moins bien perçue : la corrélation d'une branche avec $T$ dépend aussi du poids de sa sous-note dans $T$. Sous des hypothèses simples ($D$ et $E$ indépendants et gaussiens, erreurs indépendantes), le couple observé est compatible aussi bien avec une difficulté reconnue parfaitement et une exécution estimée à une corrélation de 0,70 avec la vraie, qu'avec l'inverse : une exécution parfaite et une difficulté à 0,82 (notre calcul). Il faudrait la corrélation de chaque branche avec sa propre sous-note, que FineGrade ne publie pas.
+
+Un SRCC élevé sur la note finale ne prouve donc pas qu'un modèle apprécie bien l'exécution, où se logent bruit et biais.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\linewidth, height=3.9cm, xmin=0.905, xmax=0.96, xlabel={SRCC sur MTL-AQA}, ytick={1,2,3,4}, yticklabels={USDL,MUSDL,I3D+MLP,CoRe+GART}, y dir=reverse, ymin=0.5, ymax=4.5, xtick={0.91,0.93,0.95}, tick label style={font=\small}, label style={font=\small}, xmajorgrids, grid style={gray!25}]
+\addplot[gray, thick] coordinates {(0.9066,1) (0.9231,1)};
+\addplot[gray, thick] coordinates {(0.9158,2) (0.9273,2)};
+\addplot[gray, thick] coordinates {(0.9196,3) (0.9381,3)};
+\addplot[gray, thick] coordinates {(0.9341,4) (0.9512,4)};
+\addplot[only marks, mark=o, mark size=2.5pt, thick] coordinates {(0.9066,1) (0.9158,2) (0.9196,3) (0.9341,4)};
+\addplot[only marks, mark=*, mark size=2.5pt] coordinates {(0.9231,1) (0.9273,2) (0.9381,3) (0.9512,4)};
+\node[font=\footnotesize, anchor=west] at (axis cs:0.9240,1) {+0,0165};
+\node[font=\footnotesize, anchor=west] at (axis cs:0.9285,2) {+0,0115};
+\node[font=\footnotesize, anchor=west] at (axis cs:0.9395,3) {+0,0185};
+\node[font=\footnotesize, anchor=east] at (axis cs:0.9330,4) {+0,0171};
+\end{axis}
+\end{tikzpicture}\\
+{\footnotesize (a) Sans ($\circ$) et avec ($\bullet$) le coefficient de difficulté officiel, donné au modèle.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar, width=0.85\linewidth, height=3.9cm, xmin=0, xmax=0.95, bar width=9pt, xlabel={SRCC moyen sur FineGym-AQA}, ytick={1,2,3}, yticklabels={Exécution seule,Difficulté seule,Modèle complet}, y dir=reverse, ymin=0.4, ymax=3.6, nodes near coords={\pgfmathprintnumber[fixed,zerofill,precision=3,use comma]{\pgfplotspointmeta}}, nodes near coords style={font=\small}, tick label style={font=\small}, label style={font=\small}, xmajorgrids, grid style={gray!25}]
+\addplot[fill=gray!55] coordinates {(0.469,1) (0.701,2) (0.753,3)};
+\end{axis}
+\end{tikzpicture}\\
+{\footnotesize (b) Branches de FineGrade, mesurées contre la note totale $T$.}
+\end{minipage}
+\caption{Ce que pèse la difficulté. (a) MTL-AQA, résultats annoncés dans~\cite{yu2021core} ; I3D+MLP : I3D suivi d'un perceptron multicouche ; GART : l'arbre de régression de CoRe. (b) FineGym-AQA, étude d'ablation de~\cite{li2026finegrade}. Les deux panneaux portent sur des jeux de données différents et ne sont pas comparables.}
+\label{fig:dd}
+\end{figure*}
+
+\subsection{Et la composante artistique ?}
+On s'attendrait à ce que l'appréciation artistique, la plus subjective, soit la plus difficile à prédire. En patinage, la note se compose d'une note technique, attachée à des éléments précis (sauts, pirouettes), et de composantes du programme, plus globales. CoFInAl annonce 0,843 sur les secondes et 0,716 sur la première~\cite{zhou2024cofinal}, et le benchmark commun montre le même écart~\cite{zhou2026survey}. Une explication possible : une impression d'ensemble se lit sur tout un programme, alors qu'une note technique dépend de quelques instants brefs, à repérer puis à évaluer selon le barème. Une seconde explication rejoint les raccourcis (Section~VI-D) : les composantes du programme sont liées au niveau de la compétition et à la réputation de l'athlète, deux indices que l'image trahit ; les modèles retrouveraient alors moins une impression artistique qu'un statut (hypothèse non testée). Les 0,84 de Rai et Kovashka sur la note technique ne se comparent pas aux 0,716 de CoFInAl : les protocoles diffèrent.
+
+\subsection{Les raccourcis : prédire la note sans regarder le geste}
+Un réseau exploite toute régularité qui l'aide à prédire l'étiquette, qu'elle ait ou non un rapport avec la tâche : c'est un raccourci~\cite{geirhos2020shortcut}. En AQA, le risque est élevé : les données sont rares, et les backbones ont appris à reconnaître des actions, tâche pour laquelle le décor est un bon indice. Or le décor est lié à la note : une finale olympique ne se déroule pas dans la même piscine qu'une compétition régionale. Les cartes de chaleur de CoFInAl le montrent : un I3D pré-entraîné regarde la rampe de l'escalier et le tremplin plutôt que le plongeur~\cite{zhou2024cofinal}.
+
+Trois parades existent : apprendre au réseau à ignorer la scène~\cite{nagai2021} ; masquer le décor, comme FineParser, au prix de centaines de milliers de masques annotés pour un gain de 0,0084 seulement~\cite{xu2024fineparser} ; ne garder que le squelette~\cite{yan2018stgcn}, au prix des éclaboussures. Un raccourci fait reproduire au modèle ce que les juges \emph{attendent} d'une compétition ou d'un athlète plutôt que ce qu'ils \emph{voient}. On peut y voir une version automatique du biais de réputation décrit en Section~\ref{sec:probleme}.
+
+%% ============================================================================
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Quelle stratégie pour quelle situation ?}
+Avec une seule note finale par vidéo, assouplir l'étiquette est le choix le moins coûteux. Pour des actions courtes et comparables, la comparaison est parmi les plus précises, mais lente. Si le règlement est bien documenté et l'annotation finançable, suivre le règlement est la seule voie qui sépare ce que l'athlète a tenté de sa réalisation. Devant des athlètes ou des juges, l'explication devient indispensable ; les approches à règles en rendent le calcul transparent, sans garantir la justesse de ce que le réseau a détecté.
+
+\subsection{Un modèle imite un panel}
+Aucune des quatre stratégies ne supprime la subjectivité : toutes apprennent à partir de notes de juges. Un modèle d'AQA est donc l'imitation d'un panel agrégé, avec ses qualités (la moyenne de plusieurs juges est plus stable qu'un juge seul) et ses défauts (les biais partagés par le panel se retrouvent dans l'étiquette). Ce dernier point est logique, non mesuré : nous n'avons pas lu d'étude qui le quantifie. On peut en revanche situer un modèle par rapport aux juges.
+Sur le découpage de test de MTL-AQA (353 plongeons), nous avons comparé chaque juge, ramené à l'échelle de la note finale (DD${}\times 3\times{}$sa note), à la note recalculée à partir des six autres : le SRCC moyen vaut 0,97 (de 0,969 à 0,976 selon le juge ; intervalle de confiance à 95~\% par bootstrap sur les compétitions : 0,955--0,979). Le DD, commun aux deux, gonfle cet accord comme il gonfle celui des modèles : sur la seule note d'exécution, un juge s'accorde avec la moyenne des six autres à 0,956. Les meilleurs modèles atteignent 0,95 (CoRe, qui reçoit aussi le DD, 0,9512 annoncé~\cite{yu2021core} ; T$^2$CR, 0,9529 dans le benchmark, dont le protocole ne précise pas l'usage du DD) : ils s'accordent moins bien avec le panel qu'un juge seul. Ce n'est pas un plafond : la note d'un panel de sept juges est plus fiable qu'un juge isolé (fiabilité estimée à 0,99), et un modèle qui la prédirait pourrait dépasser 0,97. Les travaux d'AQA devraient publier cette référence à côté de leur SRCC.
+
+Une autre voie existe : mesurer plutôt qu'imiter. Le système d'aide au jugement (JSS) développé depuis 2017 par Fujitsu et la FIG reconstitue en 3D les articulations du gymnaste, d'abord par laser, aujourd'hui par caméras, et les compare aux standards du Code de pointage~\cite{price2024mittr}. Utilisé sur les dix agrès depuis 2023, il ne sert qu'à trancher les réclamations sur la note de difficulté et les désaccords entre juges et superviseurs, et ne juge pas l'artistique~\cite{price2024mittr}. Un angle se mesure ; la note reste l'application d'un règlement par des juges, que la mesure assiste sans les remplacer.
+
+\subsection{Limites de cette revue}
+Cette revue est narrative et porte sur un corpus ciblé de 39 sources, surtout en plongeon et en gymnastique. Les chiffres annoncés et ceux du benchmark suivent des protocoles différents, et le Tableau~\ref{tab:sports} ne s'appuie sur les règlements officiels que pour le plongeon et la gymnastique artistique.
+
+%% ============================================================================
+\section{Et après ?}\label{sec:apres}
+Le même verrou revient : des notes peu nombreuses, pauvres en détail, produites par des humains faillibles. Quatre pistes en découlent.
+
+\textbf{Obtenir des notes sans tout annoter à la main.} Les fédérations publient déjà des feuilles de résultats détaillées, et FineGrade y relie automatiquement des vidéos par la lecture des dossards~\cite{li2026finegrade}. Nous proposons d'étendre cette démarche à d'autres sports ; l'obstacle est l'accès aux vidéos, que détiennent fédérations et diffuseurs.
+
+\textbf{Apprendre avec peu de notes.} La notation demande des experts, ce qui limite l'annotation participative~\cite{yin2025decade}. D'où l'intérêt des méthodes qui exploitent des vidéos non notées, auto-supervisées ou semi-supervisées, où un réseau \og professeur\fg{} propose des notes provisoires~\cite{yun2024trs}. L'apprentissage continu permet d'ajouter un sport sans réentraîner le modèle ni oublier les précédents~\cite{zhou2024magr}. Ces approches visent la rareté des données, et non la subjectivité.
+
+\textbf{Travailler avec les gens du métier.} Les travaux les plus convaincants de notre corpus ont associé des professionnels : l'outil de Mercier et Heiniger avec la FIG~\cite{mercier2019judging}, les annotations de LOGO avec des nageuses~\cite{zhang2023logo}, les commentaires de NAE-AQA relus par huit athlètes~\cite{zhang2024nae}, les explications de NS-AQA et d'IRIS soumises à des experts et à des patineurs~\cite{okamoto2024,matsuyama2023}. Cette collaboration reste limitée aux données ou à de petites études : dans les travaux lus, aucun modèle n'est évalué par des juges en compétition, ni conçu avec eux.
+
+\textbf{Clarifier l'usage visé.} Aider un athlète, assister un juge ou le remplacer ne demandent pas la même chose. Des entretiens avec les acteurs de la gymnastique révèlent des tensions autour d’une notation par IA, notamment sur son explicabilité et son rapport à la dimension artistique~\cite{paradoxical2021}. Publier les notes individuelles, comme MTL-AQA, permettrait de comparer chaque modèle aux juges.
+
+%% ============================================================================
+\section{Conclusion}\label{sec:conclusion}
+La subjectivité des notes a deux sources : des systèmes de notation qui diffèrent d'un sport à l'autre, et des juges dont les notes sont bruitées et parfois biaisées, et ce, avec des données rares (QR1). Les modèles profonds y répondent de quatre façons : ils assouplissent l'étiquette, comparent à une vidéo de référence, suivent le règlement ou expliquent la note (QR2). Aucune ne s'impose : le meilleur modèle change avec le sport et la durée des vidéos, et une part de leur score tient à la difficulté, donnée ou reconnue, sans que les ablations publiées disent si l'exécution est bien perçue (QR3). Un modèle d'AQA doit donc être lu comme l'imitation d'un panel, et non comme un juge objectif.
+
+Quant à leur utilité pour le sport, l'aide à l'entraînement, où une note approximative accompagnée d'un retour utile suffit, est leur usage le plus réaliste à court terme. Assister les juges reste une perspective, à valider en compétition : les approches à règles en rendent le calcul transparent, sans garantir la justesse de ce que le réseau a vu. Ils ne sont pas prêts à remplacer un panel : sur MTL-AQA, ils restent même sous l'accord d'un juge seul avec ses collègues. À notre sens, les progrès dépendront moins d'architectures plus complexes que de données plus riches, construites avec les fédérations.
+
+
+\begingroup\NoAutoSpacing
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\endgroup
+
+\end{document}

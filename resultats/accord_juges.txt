@@ -1,0 +1,22 @@
+
+=== Tous les plongeons, contrôle de robustesse (non utilisé dans le paper) : n = 1412 plongeons, 15 compétitions ===
+[1] Contrôle : note finale = DD x 3 notes centrales pour 98.1% des plongeons
+[2] SRCC(DD seul, note finale)            = 0.6189  IC95 plongeons [0.5810 ; 0.6566]  compétitions [0.4919 ; 0.7186]
+    SRCC(exécution seule, note finale)    = 0.8429  IC95 plongeons [0.8210 ; 0.8637]  compétitions [0.7490 ; 0.9069]
+[3] SRCC entre deux juges, moyenne des 21 paires = 0.9129  (min 0.9063, max 0.9201)  [non utilisée dans le paper]
+[4] SRCC juge contre moyenne des 6 autres  = 0.9438  (min 0.9403, max 0.9485)
+[5] SRCC juge seul x DD contre panel sans lui = 0.9706  (min 0.9681, max 0.9716)
+[6] IC95 de [5] : plongeons [0.9671 ; 0.9734]  compétitions [0.9538 ; 0.9798]
+[7] Fiabilité d'un panel de 7 : 0.9852 avec DD (r moitiés = 0.9661) ; 0.9770 sans DD (r moitiés = 0.9479)
+[8] Contrôle : lignes déjà triées 5.8% ; attendu si l'ordre était aléatoire 6.6% (percentiles 2,5-97,5 : 5.9% - 7.5%)
+
+=== Découpage de test des modèles (utilisé dans le paper) : n = 353 plongeons, 15 compétitions ===
+[1] Contrôle : note finale = DD x 3 notes centrales pour 97.7% des plongeons
+[2] SRCC(DD seul, note finale)            = 0.5595  IC95 plongeons [0.4781 ; 0.6384]  compétitions [0.4144 ; 0.6790]
+    SRCC(exécution seule, note finale)    = 0.8715  IC95 plongeons [0.8347 ; 0.9006]  compétitions [0.7935 ; 0.9185]
+[3] SRCC entre deux juges, moyenne des 21 paires = 0.9267  (min 0.9078, max 0.9418)  [non utilisée dans le paper]
+[4] SRCC juge contre moyenne des 6 autres  = 0.9555  (min 0.9493, max 0.9670)
+[5] SRCC juge seul x DD contre panel sans lui = 0.9724  (min 0.9689, max 0.9761)
+[6] IC95 de [5] : plongeons [0.9646 ; 0.9770]  compétitions [0.9553 ; 0.9792]
+[7] Fiabilité d'un panel de 7 : 0.9943 avec DD (r moitiés = 0.9867) ; 0.9916 sans DD (r moitiés = 0.9807)
+[8] Contrôle : lignes déjà triées 6.8% ; attendu si l'ordre était aléatoire 7.6% (percentiles 2,5-97,5 : 5.9% - 9.9%)
