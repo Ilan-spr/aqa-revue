@@ -518,7 +518,7 @@ Quatrième idée : rendre la note compréhensible. Chez NS-AQA et IRIS, des rés
 
 Apport : la confiance plutôt que la précision. Des experts ont préféré les rapports de NS-AQA, des patineurs ont jugé que les explications d'IRIS augmentaient leur confiance.
 
-Limites : les commentaires de NAE-AQA sont des commentaires télévisés réécrits par ChatGPT, pas les feuilles des juges. Et un rapport à règles justifie fidèlement une note fausse si la pose ou les éclaboussures sont mal détectées. Enfin, les grands modèles vision-langage généralistes font à peine mieux que le hasard sur ces benchmarks.
+Limites : les commentaires de NAE-AQA sont des commentaires télévisés réécrits par ChatGPT, pas les feuilles des juges. Et un rapport à règles justifie fidèlement une note fausse si la pose ou les éclaboussures sont mal détectées. Enfin, les grands modèles vision-langage généralistes ne sont pas un raccourci : testés sur la notation, ils prédisent une exécution correcte quelle que soit la vidéo.
 :::
 
 ## Ce que disent les résultats
@@ -532,11 +532,11 @@ Orateur : Ilan.
 
 Pourquoi un graphique ici ? Parce que le tableau du paper ne montre pas la variation d'un entraînement à l'autre. Ce benchmark de Zhou et al. entraîne sept méthodes dans les mêmes conditions, trois fois, sur six jeux de données. Le point foncé est le meilleur de chaque jeu.
 
-Le meilleur change à chaque fois. Sur MTL-AQA, T²CR, HGCN et CoRe se tiennent en 0,001, alors que l'écart-type de CoRe atteint 0,031 : on ne peut pas les départager. Sur les programmes longs, un modèle à paliers et un modèle à distribution passent devant.
+Le meilleur change à chaque fois. Les traits horizontaux montrent la variation d'un entraînement à l'autre : sur MTL-AQA, les meilleurs se tiennent de si près qu'on ne peut pas les départager. Sur les programmes longs, un modèle à paliers et un modèle à distribution passent devant.
 
-Les résultats reproduits sont aussi souvent inférieurs aux résultats annoncés : CoRe sur AQA-7 passe de 0,8401 à 0,7838.
+Autre constat : quand on réentraîne une méthode dans les mêmes conditions que les autres, elle fait souvent moins bien que ce que ses auteurs annonçaient.
 
-Une piste : le DD donné en entrée ajoute de 0,0115 à 0,0185 de SRCC. Le DD seul classe les plongeons à 0,56, l'exécution seule à 0,87 (notre calcul).
+Une piste : une part du score tient simplement à la difficulté. Donner le DD au modèle l'améliore autant, voire plus, que l'idée propre à chaque méthode.
 :::
 
 ## Notre calcul : un juge face aux modèles
@@ -567,9 +567,9 @@ Orateur : Ilan.
 
 Les modèles publient un SRCC contre le panel, mais sans référence humaine. Nous avons donc fait passer à un juge seul le test des modèles, sur les annotations publiques de MTL-AQA : 353 plongeons de test. Chaque juge, ramené à l'échelle de la note finale, est comparé à la note recalculée sans lui.
 
-[Clic] Un juge seul : 0,97, intervalle de confiance par compétition de 0,955 à 0,979. Les meilleurs modèles : 0,95. Ce n'est pas un plafond : un panel de sept juges est plus fiable qu'un juge isolé, 0,99.
+[Clic] Un juge seul : 0,97. Les meilleurs modèles : 0,95. Ce n'est pas un plafond : un panel de sept juges est plus fiable qu'un juge isolé, 0,99.
 
-Limites : le juge et le modèle ne sont pas comparés exactement à la même cible ; un seul sport ; écart d'environ 0,02. Script et sortie sur notre dépôt GitHub.
+Limites : le juge et le modèle ne sont pas comparés exactement à la même cible, et il n'y a qu'un sport. Le calcul est reproductible : script et résultats sont sur notre dépôt GitHub.
 :::
 
 ## Conclusion · [QR1]{.num} D'où vient la subjectivité ?
@@ -651,7 +651,7 @@ fait mieux que les modèles
 ::: notes
 Orateur : Ilan.
 
-Aucune méthode ne s'impose : le meilleur change avec le sport et la durée des vidéos. Une part du score tient à la difficulté : donner le DD au modèle ajoute de 0,0115 à 0,0185 de SRCC. Et sur MTL-AQA, un juge seul s'accorde mieux avec le panel que les meilleurs modèles.
+Aucune méthode ne s'impose : le meilleur change avec le sport et la durée des vidéos. Une part du score tient simplement à la difficulté. Et sur MTL-AQA, un juge seul s'accorde mieux avec le panel que les meilleurs modèles.
 :::
 
 ## À retenir
@@ -685,6 +685,25 @@ Merci, nous sommes prêts pour vos questions.
 :::
 
 # Réserve {visibility="uncounted"}
+
+## Réserve : chiffres clés des stratégies {visibility="uncounted" .smaller}
+
+| Question possible | Réponse | Source |
+| :--- | :--- | :--- |
+| Que gagne l'étiquette souple ? | +0,016 sur MTL-AQA, +0,063 sur AQA-7 (sans DD) | USDL |
+| Que gagne la comparaison ? | CoRe 0,9512 contre 0,9273 pour MUSDL (avec DD) ; un modèle simple avec DD fait déjà 0,9381 | CoRe |
+| Que gagne le règlement ? | FineGrade +0,037 sur GDLT ; FineParser +0,013 sur CoRe | FineGrade, FineParser |
+| Combien coûte le masque ? | 312 256 masques annotés | FineParser |
+| Combien coûte la comparaison ? | environ 47 h d'entraînement contre 11 pour MUSDL ou DAE | Zhou et al. |
+
+## Réserve : chiffres clés des résultats {visibility="uncounted" .smaller}
+
+| Question possible | Réponse | Source |
+| :--- | :--- | :--- |
+| Que vaut le DD ? | +0,0115 à +0,0185 de SRCC en entrée ; seul, il classe à 0,56, l'exécution seule à 0,87 | CoRe ; notre calcul |
+| Annoncé ou reproduit ? | CoRe sur AQA-7 : 0,8401 annoncé, 0,7838 reproduit | Zhou et al. |
+| Les modèles se départagent-ils ? | Sur MTL-AQA, les trois premiers en 0,001 ; écart-type de CoRe 0,031 | Zhou et al. |
+| Incertitude du juge seul ? | IC 95 % par compétition : 0,955–0,979 | notre calcul |
 
 ## Réserve : FineGrade et la part de la difficulté {visibility="uncounted"}
 
