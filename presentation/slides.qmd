@@ -387,9 +387,9 @@ Les deux stratégies précédentes traitaient la note comme un bloc : une distri
 
 ::: {.fragment}
 ::: {.etapes}
-[plongeon à noter]{.lib} [Impulsion]{.bloc .t2} [Vol]{.bloc .t3} [Entrée]{.bloc .t4}
-[]{.lib} [↕]{.lien} [↕]{.lien} [↕]{.lien}
-[référence]{.lib} [Impulsion]{.bloc .t1} [Vol]{.bloc .t1} [Entrée]{.bloc .t1}
+[plongeon à noter]{.lib} [Impulsion]{.bloc .t2} [Vol]{.bloc .t3} [Entrée]{.bloc .t4} []{.lib}
+[]{.lib} [↕]{.lien} [↕]{.lien} [↕]{.lien} []{.lib}
+[référence]{.lib} [Impulsion]{.bloc .t1} [Vol]{.bloc .t1} [Entrée]{.bloc .t1} []{.lib}
 :::
 :::
 

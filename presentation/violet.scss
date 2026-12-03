@@ -198,23 +198,25 @@ $presentation-h2-font-size: 1.45em;
 
 // Deux images côte à côte reliées par une flèche (masque de FineParser).
 .reveal .avant-apres {
+  margin-top: 1em;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.6em;
 }
 .reveal .avant-apres figure, .reveal .avant-apres p { margin: 0; text-align: center; }
+.reveal .avant-apres > div { width: 13em; }
 .reveal .avant-apres img { height: 230px; width: auto; margin: 0; }
 .reveal .avant-apres .legende { margin-top: 0.2em; }
 
 // Étapes alignées : vidéo à noter et référence, comparées une à une.
 .reveal .etapes {
   display: grid;
-  grid-template-columns: 7.5em repeat(3, 1fr);
+  grid-template-columns: 7.5em repeat(3, 1fr) 7.5em;
   gap: 0.2em 0.4em;
   align-items: center;
-  max-width: 30em;
-  margin: 0.5em auto 0 auto;
+  max-width: 36em;
+  margin: 0.6em auto 0 auto;
   font-size: 0.85em;
 }
 .reveal .etapes > p { display: contents; }
