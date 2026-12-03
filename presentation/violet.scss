@@ -174,8 +174,8 @@ $presentation-h2-font-size: 1.45em;
 // Repère : où la stratégie agit sur la chaîne (mêmes blocs que « De la vidéo à la note »).
 .reveal .repere {
   display: flex;
-  justify-content: flex-end;
-  margin: -1.3em 0 0.6em 0;
+  justify-content: flex-start;
+  margin: -0.4em 0 0.6em 0;
   align-items: center;
   gap: 0.15em;
   font-size: 0.5em;
@@ -267,3 +267,25 @@ $presentation-h2-font-size: 1.45em;
 }
 .reveal .etape-num { color: $gris; font-size: 0.6em; text-align: center; margin-bottom: 0.3em; }
 .reveal .repere span.fleche-mini { background: none; border: none; padding: 0; color: $violet-300; }
+
+// Deux voies alignées (stratégie 4) : libellé, vidéo, milieu variable, sortie.
+.reveal .voies {
+  display: grid;
+  grid-template-columns: auto auto auto 1fr auto auto;
+  gap: 0.6em 0.4em;
+  align-items: center;
+  margin-top: 1em;
+}
+.reveal .voies > p { display: contents; }
+.reveal .voies .voie {
+  font-weight: 700;
+  color: $violet-800;
+  line-height: 1.1;
+}
+.reveal .voies .voie small { display: block; font-weight: 400; font-size: 0.6em; color: $gris; }
+.reveal .voies .milieu { display: flex; align-items: center; justify-content: center; gap: 0.3em; }
+.reveal .pastille.faux {
+  background: #fff;
+  border: 2px dashed $violet-400;
+  text-decoration: line-through;
+}

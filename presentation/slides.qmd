@@ -482,43 +482,76 @@ Dernière variante : imiter des paliers de jugement, ce qu'on appelle le *grade 
 Ces familles ne sont pas exclusives : nous classons chaque méthode selon son mécanisme principal face à la subjectivité. FineParser, par exemple, reprend la comparaison de CoRe, mais son apport est la structure du geste.
 :::
 
-## [4]{.num} Expliquer la note
+## [4]{.num} Justifier la note
 
 ::: {.repere}
 [Vidéo]{.off} [→]{.fleche-mini} [Backbone]{.off} [→]{.fleche-mini} [Neck]{.off} [→]{.fleche-mini} [Tête]{.off} [→]{.fleche-mini} [Note]{.actif}
 :::
 
-::: {.chaine}
-[Vidéo]{.bloc .t1}
-[→]{.fleche}
-[Réseaux<small>détectent</small>]{.bloc .t3}
-[→]{.fleche}
-<span>[salto ✓]{.pastille}<br>[vrille ✓]{.pastille}<br>[entrée : éclaboussures]{.pastille}</span>
-[→]{.fleche}
-[Règles<small>du sport</small>]{.bloc .t4}
-[→]{.fleche}
-[Note + rapport]{.bloc .t5}
-:::
+[Une note qu'on ne peut pas expliquer ne peut être ni discutée ni corrigée.]{.grand}
 
 ::: {.fragment}
-::: {.rapport}
-« Rotations complètes ; entrée dans l'eau avec éclaboussures, d'où la déduction. »
-:::
-[Exemple fictif]{.fictif}
+::: {.voies}
+[Commenter<small>NAE-AQA</small>]{.voie}
+[Vidéo]{.bloc .t1} [→]{.fleche}
+<span class="milieu">[modèle vidéo + texte]{.bloc .t3}</span>
+[→]{.fleche} [Note + commentaire]{.bloc .t5}
 
-[NS-AQA, IRIS : des règles calculent la note · NAE-AQA : un commentaire généré]{.discret}
+[Calculer<small>NS-AQA · IRIS</small>]{.voie}
+[Vidéo]{.bloc .t1} [→]{.fleche}
+<span class="milieu">[Réseaux<small>détectent</small>]{.bloc .t3} [→]{.fleche} [Règles<small>du sport</small>]{.bloc .t4}</span>
+[→]{.fleche} [Note + rapport]{.bloc .t5}
+:::
 :::
 
 ::: notes
 Orateur : Ilan.
 
-Quatrième idée : rendre la note compréhensible. Chez NS-AQA et IRIS, des réseaux détectent des éléments interprétables, puis des règles, écrites à partir du règlement, calculent la note.
+Les trois premières stratégies cherchent à mieux prédire un chiffre. Mais une note sortie d'une boîte noire reste inutilisable devant un athlète ou un juge qui demande « pourquoi ? ». Une communauté sportive n'adoptera pas un système incapable d'expliquer sa décision, surtout quand elle diffère de celle des juges.
 
-[Clic] Le résultat est une note accompagnée d'un rapport. NAE-AQA, lui, génère directement un commentaire qui nomme les éléments, critique l'exécution et donne la note.
+[Clic] Deux voies existent. La première génère un commentaire à côté de la note : NAE-AQA nomme les éléments du geste, critique l'exécution et donne la note. La seconde inverse la logique : des réseaux se contentent de détecter ce qu'ils voient, puis un programme à règles calcule la note. C'est NS-AQA en plongeon, IRIS en patinage.
+:::
 
-Apport : la confiance plutôt que la précision. Des experts ont préféré les rapports de NS-AQA, des patineurs ont jugé que les explications d'IRIS augmentaient leur confiance.
+## [4]{.num} Fidèle à quoi ?
 
-Limites : les commentaires de NAE-AQA sont des commentaires télévisés réécrits par ChatGPT, pas les feuilles des juges. Et un rapport à règles justifie fidèlement une note fausse si la pose ou les éclaboussures sont mal détectées. Enfin, les grands modèles vision-langage généralistes ne sont pas un raccourci : testés sur la notation, ils prédisent une exécution correcte quelle que soit la vidéo.
+::: {.repere}
+[Vidéo]{.off} [→]{.fleche-mini} [Backbone]{.off} [→]{.fleche-mini} [Neck]{.off} [→]{.fleche-mini} [Tête]{.off} [→]{.fleche-mini} [Note]{.actif}
+:::
+
+::: {.cartes}
+::: {.carte}
+[Commenter]{.h}
+
+[commentaires télé]{.pastille} → [réécrits par ChatGPT]{.pastille}
+
+Le modèle apprend le **style des commentateurs**, pas le calcul des juges.
+:::
+
+::: {.carte}
+[Calculer]{.h}
+
+[pose ✓]{.pastille} [éclaboussures ✗]{.pastille .faux}
+
+Une détection fausse donne un **rapport fidèle d'une note fausse**.
+:::
+::::
+
+<br>
+
+::: {.fragment}
+[Expliquer ne supprime pas la subjectivité : cela la rend **visible et discutable**.]{.accent}
+:::
+
+::: notes
+Orateur : Ilan.
+
+Chaque voie a sa limite. Le commentaire de NAE-AQA a appris le style des commentateurs télé, réécrit par ChatGPT, pas le calcul des juges : il peut être fluide sans correspondre à rien.
+
+Avec les règles, le calcul est fidèle par construction, puisque l'explication est le calcul. Mais il dépend de ce que les réseaux ont détecté : si la pose ou les éclaboussures sont mal vues, le rapport justifie fidèlement une note fausse. L'objectivité est déplacée, pas acquise.
+
+[Clic] Expliquer ne supprime donc pas la subjectivité : cela la rend visible et discutable.
+
+Et les grands modèles vision-langage généralistes ne sont pas un raccourci : en AQA, ils font à peine mieux que le hasard.
 :::
 
 ## Ce que disent les résultats
