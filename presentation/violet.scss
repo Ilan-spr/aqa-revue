@@ -349,3 +349,27 @@ $presentation-h2-font-size: 1.45em;
 .reveal .grille-q:not(.deux) .q { grid-column: span 2; }
 .reveal .grille-q:not(.deux) .q.large { grid-column: span 3; }
 .reveal .rapport { margin-top: 0.4em; }
+
+// Cartes à bandeau : le numéro occupe tout le haut, le titre en gras dessous.
+.reveal .carte.bandeau { padding: 0; border-top: none; overflow: hidden; display: flex; flex-direction: column; }
+.reveal .carte.bandeau > p { margin: 0; display: contents; }
+.reveal .carte.bandeau .num {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border-radius: 0;
+  padding: 0.3em 0;
+  font-size: 1.5em;
+}
+.reveal .carte.bandeau .h {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin: 0;
+  padding: 0.7em 0.6em;
+}
+// Avec un texte sous le titre : titre en haut, texte normal dessous.
+.reveal .carte.bandeau .h:not(:last-child) { flex: none; padding-bottom: 0.2em; }
+.reveal .carte.bandeau .texte { display: block; flex: 1; text-align: center; padding: 0 0.8em 0.8em; }

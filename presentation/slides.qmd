@@ -226,24 +226,28 @@ Le SRCC ne voit pas un modèle qui sous-estime toutes les notes. On le complète
 <br>
 
 ::: {.cartes}
-::: {.carte}
-[[1]{.num}Assouplir]{.h}
-viser une distribution, pas un nombre
+::: {.carte .bandeau}
+[1]{.num}
+[Assouplir]{.h}
+[viser une distribution, pas un nombre]{.texte}
 :::
 
-::: {.carte}
-[[2]{.num}Comparer]{.h}
-noter par rapport à une référence
+::: {.carte .bandeau}
+[2]{.num}
+[Comparer]{.h}
+[noter par rapport à une référence]{.texte}
 :::
 
-::: {.carte}
-[[3]{.num}Suivre le règlement]{.h}
-séparer difficulté et exécution
+::: {.carte .bandeau}
+[3]{.num}
+[Suivre le règlement]{.h}
+[séparer difficulté et exécution]{.texte}
 :::
 
-::: {.carte}
-[[4]{.num}Expliquer]{.h}
-justifier la note
+::: {.carte .bandeau}
+[4]{.num}
+[Expliquer]{.h}
+[justifier la note]{.texte}
 :::
 ::::
 
@@ -360,7 +364,7 @@ Une note n'est pas une impression globale : c'est le résultat d'un règlement, 
 
 Les deux stratégies précédentes traitaient la note comme un bloc : une distribution autour d'un nombre, ou un écart à une vidéo de référence. Mais un juge ne regarde pas une performance d'un seul tenant. Il applique un règlement qui compte des éléments précis, découpe le geste en étapes, et additionne ou multiplie une note de difficulté, D, et une note d'exécution, E.
 
-[Clic] La troisième stratégie intègre cette structure directement dans l'architecture du modèle. En haut à droite : elle agit sur l'entrée, la vidéo, et sur le neck, qui découpe le geste.
+[Clic] La troisième stratégie intègre cette structure directement dans l'architecture du modèle. En haut à gauche : elle agit sur l'entrée, la vidéo, et sur le neck, qui découpe le geste.
 :::
 
 ## [3]{.num} FineParser : effacer le décor, aligner les étapes
@@ -681,20 +685,24 @@ La subjectivité a deux sources : des règlements différents d'un sport à l'au
 <br><br>
 
 ::: {.cartes}
-::: {.carte}
-[[1]{.num}Assouplir]{.h}
+::: {.carte .bandeau}
+[1]{.num}
+[Assouplir]{.h}
 :::
 
-::: {.carte}
-[[2]{.num}Comparer]{.h}
+::: {.carte .bandeau}
+[2]{.num}
+[Comparer]{.h}
 :::
 
-::: {.carte}
-[[3]{.num}Suivre le règlement]{.h}
+::: {.carte .bandeau}
+[3]{.num}
+[Suivre le règlement]{.h}
 :::
 
-::: {.carte}
-[[4]{.num}Expliquer]{.h}
+::: {.carte .bandeau}
+[4]{.num}
+[Expliquer]{.h}
 :::
 ::::
 
