@@ -572,8 +572,6 @@ Reste la question : quelle stratégie marche le mieux ? Comparer les articles en
 En haut, les gestes courts. En plongeon, les meilleurs se tiennent de si près qu'on ne peut pas les départager. En bas, les programmes longs : ce ne sont plus les mêmes méthodes qui mènent, et celles qui comparent à une référence reculent.
 
 [Clic] Le vainqueur change donc avec le sport, avec la durée des vidéos, et même avec la mesure choisie.
-
-Si on nous demande : MUSDL s'effondre en patinage sur la note technique ; ce benchmark ne couvre ni FineParser, ni FineGrade, ni la stratégie 4.
 :::
 
 ## Ce que les chiffres ne disent pas {.aere}
@@ -675,12 +673,12 @@ La subjectivité a deux sources : des règlements différents d'un sport à l'au
 ::: {.cartes}
 ::: {.carte .bandeau}
 [1]{.num}
-[Assouplir]{.h}
+[Assouplir l'étiquette]{.h}
 :::
 
 ::: {.carte .bandeau}
 [2]{.num}
-[Comparer]{.h}
+[Comparer à une référence]{.h}
 :::
 
 ::: {.carte .bandeau}
@@ -690,7 +688,7 @@ La subjectivité a deux sources : des règlements différents d'un sport à l'au
 
 ::: {.carte .bandeau}
 [4]{.num}
-[Expliquer]{.h}
+[Expliquer la note]{.h}
 :::
 ::::
 
