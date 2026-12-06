@@ -360,9 +360,9 @@ Je passe la parole à Ilan pour la troisième stratégie.
 ::: notes
 Orateur : Ilan.
 
-Une note n'est pas une impression globale : c'est le résultat d'un règlement, qui sépare ce qui a été tenté de ce qui a été réussi. Le juge découpe le geste en étapes, compte des éléments précis, et combine une note de difficulté, D, et une note d'exécution, E.
+Une note n'est pas une impression globale : c'est le résultat d'un règlement, qui sépare ce qui a été tenté de ce qui a été réussi. Un juge ne regarde pas une performance d'un seul tenant : il compte des éléments précis, découpe le geste en étapes, puis additionne ou multiplie une note de difficulté, D, et une note d'exécution, E.
 
-[Clic] La troisième stratégie intègre cette structure dans l'architecture du modèle. En haut à gauche : elle agit sur la vidéo et sur le neck, qui découpe le geste.
+[Clic] La troisième stratégie reprend cette structure et l'intègre directement dans l'architecture du modèle. En haut à gauche : elle agit sur l'entrée, la vidéo, et sur le neck, qui découpe le geste.
 :::
 
 ## [3]{.num} FineParser : effacer le décor, aligner les étapes
@@ -398,9 +398,9 @@ Une note n'est pas une impression globale : c'est le résultat d'un règlement, 
 ::: notes
 Orateur : Ilan.
 
-En plongeon, la vidéo est pleine de décor : tribunes, piscine, rampe. On l'efface image par image : le masque ne garde que le plongeur et les éclaboussures.
+En plongeon, une vidéo contient beaucoup de bruit visuel : tribunes, piscine, rampe d'escalier. Un réseau peut s'en servir pour deviner la note sans vraiment regarder le plongeur. On efface donc l'arrière-plan image par image : le masque ne garde que le plongeur et les éclaboussures.
 
-[Clic] Puis on aligne les phases du plongeon sur celles d'une vidéo de référence, pour les comparer une à une.
+[Clic] Puis on aligne les phases du plongeon sur celles d'une vidéo de référence. On ne compare plus deux vidéos entières, mais chaque étape avec son équivalent.
 :::
 
 ## [3]{.num} FineGrade : la formule du règlement dans le réseau
@@ -431,9 +431,9 @@ En plongeon, la vidéo est pleine de décor : tribunes, piscine, rampe. On l'eff
 ::: notes
 Orateur : Ilan.
 
-En gymnastique, le règlement sépare la difficulté, D, de l'exécution, E. Le réseau suit la même formule : une branche repère les éléments et prédit la difficulté, une autre prédit l'exécution.
+En gymnastique artistique, le règlement sépare explicitement ce que l'athlète a tenté, la difficulté D, de la propreté de sa réalisation, l'exécution E. Le réseau est construit à l'image de cette addition : une première branche repère les éléments de la routine et prédit la difficulté de chacun ; une seconde branche, séparée, prédit l'exécution.
 
-[Clic] La note prédite est leur somme, comme dans le règlement.
+[Clic] La note finale prédite est simplement leur somme, comme le veut le règlement.
 :::
 
 ## [3]{.num} Paliers : imiter le jugement en deux temps
@@ -473,9 +473,9 @@ En gymnastique, le règlement sépare la difficulté, D, de l'exécution, E. Le 
 ::: notes
 Orateur : Ilan.
 
-Pour les programmes longs, le règlement détaillé manque dans les annotations. On imite alors le jugement en deux temps : d'abord un palier de qualité, excellent, bon, moyen.
+Dernière variante, pour les programmes longs : le règlement détaillé manque souvent dans les annotations, on ne peut donc pas reproduire une formule. On imite plutôt un jugement en deux temps : d'abord, classer la performance dans un palier de qualité, excellent, bon ou moyen.
 
-[Clic] Puis on affine la note à l'intérieur du palier, sans formule officielle.
+[Clic] Ensuite, affiner la note à l'intérieur de ce palier, sans formule officielle.
 :::
 
 ## [4]{.num} Justifier la note {.aere}
@@ -505,9 +505,9 @@ Pour les programmes longs, le règlement détaillé manque dans les annotations.
 ::: notes
 Orateur : Ilan.
 
-Prédire la bonne note ne suffit pas. Devant un athlète ou un juge qui demande « pourquoi ? », une boîte noire est inutilisable, et un système qui ne justifie pas sa note ne sera pas adopté, surtout quand il contredit les juges.
+Prédire la bonne note ne suffit pas. Une note sortie d'une boîte noire reste inutilisable devant un athlète ou un juge qui demande « pourquoi ? » : on ne peut ni la discuter, ni la corriger. Et un système qui ne justifie pas sa décision ne sera pas adopté, surtout quand il contredit les juges.
 
-[Clic] Deux voies. La première génère un commentaire à côté de la note. La seconde inverse la logique : les réseaux détectent seulement ce qu'ils voient, puis un programme à règles calcule la note.
+[Clic] Deux voies existent. La première génère un commentaire à côté de la note : le modèle nomme les éléments du geste, critique l'exécution et donne la note. La seconde inverse la logique : des réseaux se contentent de détecter ce qu'ils voient, puis un programme à règles calcule la note.
 :::
 
 ## [4]{.num} Fidèle à quoi ? {.aere}
@@ -543,13 +543,13 @@ Une détection fausse donne un **rapport fidèle d'une note fausse**.
 ::: notes
 Orateur : Ilan.
 
-Chaque voie a sa limite. Le commentaire a appris le style des commentateurs télé, réécrit par ChatGPT, pas le calcul des juges : il peut sonner juste sans correspondre à rien.
+Mais une explication, fidèle à quoi ? Chaque voie a sa limite. Le commentaire a appris le style des commentateurs télé, réécrit par ChatGPT, et non le calcul des juges : il peut être fluide sans correspondre à rien.
 
-Avec les règles, l'explication est le calcul lui-même. Mais si la pose ou les éclaboussures sont mal détectées, le rapport justifie fidèlement une note fausse. L'objectivité est déplacée, pas acquise.
+Avec les règles, le calcul est fidèle par construction, puisque l'explication est le calcul lui-même. Mais il dépend de ce que les réseaux ont détecté : si la pose ou les éclaboussures sont mal vues, le rapport justifie fidèlement une note fausse. L'objectivité est déplacée, pas acquise.
 
-[Clic] Expliquer ne supprime pas la subjectivité : cela la rend visible et discutable.
+[Clic] Expliquer ne supprime donc pas la subjectivité : cela la rend visible, et donc discutable.
 
-Quant aux grands modèles vision-langage généralistes, ils font à peine mieux que le hasard.
+Enfin, les grands modèles vision-langage généralistes ne sont pas un raccourci : en AQA, ils font à peine mieux que le hasard.
 :::
 
 ## Aucune méthode ne s'impose
@@ -567,11 +567,11 @@ Quant aux grands modèles vision-langage généralistes, ils font à peine mieux
 ::: notes
 Orateur : Ilan.
 
-Reste la question : laquelle marche le mieux ? Pour comparer honnêtement, Zhou et al. ont réentraîné sept méthodes de la même façon, sur six jeux de données. Le point foncé est le meilleur de chaque jeu.
+Reste la question : quelle stratégie marche le mieux ? Comparer les articles entre eux ne suffit pas, car chacun choisit ses propres réglages. Zhou et al. ont donc réentraîné sept méthodes de la même façon, trois fois, sur six jeux de données. Le point foncé est le meilleur de chaque jeu.
 
-En haut, les gestes courts : en plongeon, les meilleurs sont indépartageables. En bas, les programmes longs : d'autres méthodes passent devant.
+En haut, les gestes courts. En plongeon, les meilleurs se tiennent de si près qu'on ne peut pas les départager. En bas, les programmes longs : ce ne sont plus les mêmes méthodes qui mènent, et celles qui comparent à une référence reculent.
 
-[Clic] Le vainqueur change avec le sport, la durée, et même avec la mesure choisie.
+[Clic] Le vainqueur change donc avec le sport, avec la durée des vidéos, et même avec la mesure choisie.
 
 Si on nous demande : MUSDL s'effondre en patinage sur la note technique ; ce benchmark ne couvre ni FineParser, ni FineGrade, ni la stratégie 4.
 :::
@@ -601,11 +601,11 @@ Trois pistes, **non démontrées** :<br>
 ::: notes
 Orateur : Ilan.
 
-Deux précautions. D'abord, un chiffre annoncé par ses auteurs et un chiffre reproduit ne se valent pas : réentraînée comme les autres, une méthode fait souvent moins bien. Nous ne les comparons donc jamais pour classer.
+Deux précautions avant de conclure. D'abord, un chiffre annoncé par ses auteurs et un chiffre reproduit ne se valent pas : réentraînée comme les autres, une méthode fait souvent moins bien. Nous ne les comparons donc jamais pour classer des méthodes.
 
-Ensuite, ces écarts n'ont pas de cause démontrée. Trois pistes : la part de la difficulté, le type de note, technique ou artistique, et les raccourcis, quand le modèle regarde le décor plutôt que le geste.
+Ensuite, le benchmark montre des écarts, pas leurs causes. Notre revue propose trois pistes : la part de la note qui tient à la difficulté ; le type de note, technique ou artistique ; et les raccourcis, quand le modèle regarde le décor plutôt que le geste. Aucune n'est démontrée.
 
-[Clic] Mieux vaut le dire que sur-interpréter.
+[Clic] Plutôt que de sur-interpréter, nous préférons le dire.
 :::
 
 ## Notre calcul : un juge face aux modèles
@@ -634,11 +634,11 @@ Ensuite, ces écarts n'ont pas de cause démontrée. Trois pistes : la part de l
 ::: notes
 Orateur : Ilan.
 
-Voici notre calcul. Les modèles se mesurent au panel, mais sans référence humaine. Sur MTL-AQA, nous avons comparé chaque juge à la note du panel recalculée sans lui.
+Voici notre propre calcul. Les modèles mesurent leur accord avec le panel, mais sans référence humaine : on ne sait pas ce que vaudrait un juge au même test. Nous l'avons fait sur les annotations publiques de MTL-AQA : chaque juge est comparé à la note du panel recalculée sans lui.
 
-[Clic] Un juge seul : 0,97. Les meilleurs modèles : 0,95. Et ce n'est pas un plafond : un panel de sept juges atteint une fiabilité de 0,99.
+[Clic] Un juge seul : 0,97. Les meilleurs modèles : 0,95. Les modèles s'accordent donc moins bien avec le panel qu'un seul juge. Et ce n'est pas un plafond : un panel de sept juges est plus fiable qu'un juge isolé, à 0,99.
 
-Limites : juge et modèle ne visent pas exactement la même cible, et un seul sport.
+Limites : juge et modèle ne sont pas comparés exactement à la même cible, et nous n'avons étudié qu'un sport.
 :::
 
 ## Conclusion · [QR1]{.num} D'où vient la subjectivité ?
