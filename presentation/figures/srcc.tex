@@ -1,0 +1,48 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\usepackage{textcomp}
+\renewcommand\familydefault{\sfdefault}
+\definecolor{v900}{HTML}{26154A}
+\definecolor{v800}{HTML}{40247B}
+\definecolor{v600}{HTML}{6A3EC8}
+\definecolor{v200}{HTML}{D9C9FC}
+\definecolor{v50}{HTML}{F6F2FF}
+\definecolor{gris}{HTML}{6B6478}
+\newif\ifecarts
+\ifdefined\ECARTS \ecartstrue \fi
+\begin{document}
+\begin{tikzpicture}[font=\small, x=0.88cm, y=0.62cm, text=v900]
+\node[font=\small\bfseries] at (0.6,4.9) {Juges};
+\node[font=\small\bfseries] at (5.4,4.9) {Modèle};
+\foreach \r in {1,2,3,4}{
+  \node[text=gris] at (-1.1,5-\r-0.9) {rang \r};
+  \node[text=gris] at (7.1,5-\r-0.9) {rang \r};
+}
+\tikzset{j/.style={draw=v800, rounded corners=2pt, minimum width=1.9cm, fill=v200},
+         m/.style={draw=v800, rounded corners=2pt, minimum width=1.9cm, fill=v50},
+         e/.style={font=\footnotesize\bfseries, text=v600}}
+\node[j] (jA) at (0.6,3.1) {A : 95};
+\node[j] (jB) at (0.6,2.1) {B : 80};
+\node[j] (jC) at (0.6,1.1) {C : 72};
+\node[j] (jD) at (0.6,0.1) {D : 65};
+\node[m] (mA) at (5.4,3.1) {A : 80};
+\node[m] (mC) at (5.4,2.1) {C : 66};
+\node[m] (mB) at (5.4,1.1) {B : 62};
+\node[m] (mD) at (5.4,0.1) {D : 30};
+\ifecarts
+\draw[thick, v800] (jA.east)--(mA.west) node[midway, above, e] {\textminus 15};
+\draw[very thick, v600] (jB.east)--(mB.west) node[pos=0.2, above, e] {\textminus 18};
+\draw[very thick, v600] (jC.east)--(mC.west) node[pos=0.2, below, e] {\textminus 6};
+\draw[thick, v800] (jD.east)--(mD.west) node[midway, below, e] {\textminus 35};
+\path (-42.7855pt,-10.52399pt);  % même boîte englobante que la version d=0
+\else
+\draw[thick, v800] (jA.east)--(mA.west) node[midway, above, font=\footnotesize] {$d=0$};
+\draw[very thick, v600] (jB.east)--(mB.west);
+\draw[very thick, v600] (jC.east)--(mC.west);
+\node[font=\footnotesize\bfseries, text=v600, fill=white, inner sep=1pt] at (3,2.45) {B et C : $d=1$};
+\draw[thick, v800] (jD.east)--(mD.west) node[midway, below, font=\footnotesize] {$d=0$};
+\fi
+\end{tikzpicture}
+\end{document}

@@ -18,41 +18,127 @@ format:
 
 ## Qu'est-ce que l'AQA ?
 
-:::: {.columns}
-::: {.column width="42%" .plongeon}
-![](figures/plongeon-net.svg){width="100%"}
+**Action Quality Assessment** → évaluation de la qualité d'un mouvement
+
+<br>
+
+[Transforme une vidéo en une note]{.grand}
+
+<br>
+
+[3 étapes]{.discret}
+
+::: {.chaine}
+[Vidéo]{.bloc .t1}
+[→]{.fleche}
+[Backbone<small>extrait et transforme la vidéo<br>en caractéristiques numériques</small>]{.bloc .t2}
+[→]{.fleche}
+[Neck<small>relie les moments<br>du mouvement entre eux</small>]{.bloc .t3}
+[→]{.fleche}
+[Head<small>produit la note</small>]{.bloc .t4}
+[→]{.fleche}
+[Note]{.bloc .t5}
 :::
 
-::: {.column width="58%"}
+::: notes
+Orateur : Aurélien.
+
+L'AQA, pour *action quality assessment*, transforme la vidéo d'une performance en une note. Ce n'est pas de la reconnaissance d'action : il ne s'agit pas de dire "c'est un plongeon", mais de distinguer un bon plongeon d'un plongeon à peine moins bon.
+
+Presque tous les modèles suivent la même chaîne en trois étapes. Le backbone, pré-entraîné sur de grandes bases de vidéos, transforme la vidéo en caractéristiques numériques. Le neck relie les moments du mouvement entre eux. La tête produit la note.
+:::
+
+## Qu'est-ce que l'AQA ?
+
+Mesure de la réussite : le **SRCC** (corrélation de rang de Spearman)
+
+:::: {.columns}
+::: {.column width="44%"}
+::: {style="font-size: 0.8em;"}
 <br>
 
-[« C'est un plongeon »]{.barre}<br>
-[reconnaissance d'action]{.discret}
+- Classement des performances de la meilleure à la moins bonne (juges et modèle)
+- Vérification de la coïncidence de l'ordre entre les deux classements
 
 <br>
 
-[« Ce plongeon vaut 100,70 »]{.grand}<br>
-[évaluation de la qualité d'une action (AQA)]{.discret}
+**1** : classements identiques<br>
+**0** : aucun lien<br>
+**−1** : classements inversés
+:::
+:::
 
-<br>
+::: {.column width="56%"}
+![](figures/srcc-classements.svg){fig-align="center" width="100%"}
 
 ::: {.fragment}
-[(9,0 + 9,0 + 8,5) × 3,8 = 100,70]{.accent}<br>
-[3 notes centrales sur 7 juges × coefficient de difficulté (DD)]{.discret}
+[B et C intervertis : **SRCC = 0,80**]{.accent}
 :::
+
+[Exemple fictif]{.fictif}
 :::
 ::::
 
 ::: notes
 Orateur : Aurélien.
 
-Voici un plongeon. Un modèle de reconnaissance d'action sait dire que c'est un plongeon et pas un saut de cheval. Ce n'est pas notre sujet.
+Pour mesurer si un modèle note bien, on utilise le SRCC, la corrélation de rang de Spearman. On classe les performances de la meilleure à la moins bonne, une fois selon les juges, une fois selon le modèle, et on regarde si les deux ordres coïncident.
 
-L'AQA, pour *action quality assessment*, doit dire si ce plongeon est bon : distinguer un bon plongeon d'un plongeon à peine moins bon, filmés dans la même piscine. La tâche a été formulée en 2014 par Pirsiavash et al.
+Dans cet exemple, les juges classent A, B, C, D ; le modèle classe A, C, B, D. Seuls B et C sont intervertis, chacun d'un rang.
 
-[Clic] En plongeon, sept juges notent chaque plongeon. On écarte les deux notes les plus hautes et les deux plus basses, et on multiplie la somme des trois notes centrales par le coefficient de difficulté : ici 100,70.
+[Clic] Le SRCC vaut donc 0,80. Retenez : 1 si les classements sont identiques, 0 s'il n'y a aucun lien, −1 s'ils sont inversés. C'est le chiffre qu'on verra partout dans la suite.
 
-Ce n'est plus théorique : en gymnastique, un système vidéo d'aide au jugement sert sur les dix agrès des championnats du monde depuis 2023.
+Si on vous demande le calcul : SRCC = 1 − 6 × Σd² / (n(n² − 1)) = 1 − 6 × 2 / (4 × 15) = 1 − 12/60 = 0,80.
+
+Mais ce 0,80 cache un défaut : c'est la diapo suivante.
+:::
+
+## Qu'est-ce que l'AQA ?
+
+Utiliser **seulement** le SRCC pose un problème
+
+:::: {.columns}
+::: {.column width="44%"}
+::: {style="font-size: 0.8em;"}
+<br>
+
+- Le SRCC ne compare que **l'ordre** des performances
+- Il ne dit pas **de combien** le modèle se trompe sur chaque note
+
+<br>
+
+::: {.fragment fragment-index="2"}
+On complète le SRCC par une **rMSE** (*relative mean squared error*) : elle mesure l'écart entre la note prédite et la note réelle.
+:::
+:::
+:::
+
+::: {.column width="56%"}
+```{=html}
+<div class="r-stack">
+<img class="fragment fade-out" data-fragment-index="1" src="figures/srcc-classements.svg" width="100%" style="max-height: none; margin: 12px auto;">
+<img class="fragment" data-fragment-index="1" src="figures/srcc-ecarts.svg" width="100%" style="max-height: none; margin: 12px auto;">
+</div>
+```
+
+::: {.fragment fragment-index="1"}
+[SRCC = 0,80, mais **6 à 35 points** d'écart]{.accent}
+:::
+
+[Exemple fictif]{.fictif}
+:::
+::::
+
+::: notes
+Orateur : Aurélien.
+
+Même exemple. Le SRCC vaut 0,80 : le classement est presque bon. Mais le SRCC ne compare que l'ordre, il ne dit pas de combien le modèle se trompe.
+
+[Clic] Regardons les notes elles-mêmes. Le modèle donne 80 à A au lieu de 95, 62 à B au lieu de 80, 66 à C au lieu de 72 et 30 à D au lieu de 65. Toutes ses notes sont trop basses, de 6 à 35 points, et le SRCC ne le voit pas. Yu et al. donnent le cas limite : avec A et D seuls, le classement est parfait, SRCC = 1, alors que les notes sont fausses de 15 et 35 points.
+
+[Clic] On complète donc le SRCC par la rMSE, qui mesure l'écart entre la note prédite et la note réelle, rapporté à l'étendue des notes. Plus elle est basse, mieux c'est.
+
+Si on vous demande le calcul : rMSE = moyenne des (écart / étendue)². Ici, avec des notes sur 100 : (15² + 18² + 6² + 35²) / 4 / 100² ≈ 0,045.
 :::
 
 ## Problématique
@@ -79,254 +165,196 @@ Trois questions. D'où vient cette subjectivité, et en quoi diffère-t-elle sel
 Méthode : revue narrative de 39 sources. Consensus pour une première base, puis la liste Awesome-AQA de Zhou et al., la revue de Yin et al. et le suivi des citations. Nous avons écarté le geste chirurgical, la rééducation et le fitness, où la note ne vient pas d'un panel.
 :::
 
-## Des sports notés différemment
-
-<br>
+## Une note est une opinion
 
 ::: {.cartes}
 ::: {.carte}
-[Plongeon]{.h}
-[exécution × difficulté]{.formule}
+[Règlement]{.h}
+Il fixe la part d'opinion, qui varie selon le sport
 :::
 
-::: {.carte}
-[Gymnastique]{.h}
-[difficulté *D* + exécution *E*]{.formule}
-:::
+[→]{.fleche}
 
 ::: {.carte}
-[Patinage]{.h}
-[technique + artistique]{.formule}
+[Panel de juges]{.h}
+Il applique le règlement, mais ses notes sont bruitées, voire biaisées
 :::
 
+[→]{.fleche}
+
 ::: {.carte}
-[Natation artistique]{.h}
-[trois sous-notes]{.formule}
+[Étiquette]{.h}
+Une seule note finale par vidéo, sur 200 à 3 516 vidéos
+:::
+
+[→]{.fleche}
+
+::: {.carte style="background: #ece4fe;"}
+[Modèle]{.h}
+Il n'apprend pas la qualité du geste : il imite un panel
 :::
 ::::
 
-<br>
-
-::: {.fragment}
-[Le modèle ne voit qu'**une note finale** par vidéo.]{.grand}
-:::
-
 ::: notes
 Orateur : Aurélien.
 
-Chaque sport a son règlement. En plongeon, l'exécution est multipliée par la difficulté. En gymnastique artistique, on additionne une note de difficulté et une note d'exécution. En patinage, une note technique et des composantes artistiques. En natation artistique, trois sous-notes.
+Une note naît en trois étapes, et chacune ajoute une imperfection.
 
-[Clic] Mais le modèle ne voit en général qu'une note finale : ni la part de la difficulté, ni celle de l'exécution, ni le désaccord entre les juges. MTL-AQA fait exception : il publie les sept notes individuelles et le DD. C'est ce qui nous a permis notre calcul, plus loin.
+D'abord un règlement, qui fixe ce qui est connu d'avance et ce qui est jugé : en plongeon, le DD est connu avant le saut et l'exécution est jugée ; le patinage ajoute des composantes artistiques. La part d'opinion change donc d'un sport à l'autre.
+
+Ensuite des juges qui appliquent ce règlement, avec du bruit et des biais : aux JO de 2000, des juges de plongeon ont favorisé leurs compatriotes.
+
+Enfin, le jeu de données ne garde qu'une note finale par vidéo : le modèle ne voit ni le désaccord entre les juges, ni la part de la difficulté. MTL-AQA fait exception avec les sept notes individuelles.
+
+Au bout de la chaîne, le modèle apprend donc à imiter ce panel.
 :::
 
-## Des juges humains
+## Une note est une opinion {visibility="hidden"}
 
-<br>
+<!-- Ancienne version de la slide (liste), gardée masquée : elle n'apparaît pas dans la présentation. -->
 
-::: {.cartes}
-::: {.carte}
-[Bruit]{.h}
-Plus précis sur les meilleures performances que sur les moyennes
+- Les juges appliquent un règlement, mais leurs notes restent bruitées et parfois biaisées
+- Un modèle d'AQA n'apprend pas la qualité d'un geste mais à imiter un panel
+- Les sports ont des règles de notation différentes
+- Peu de données : de 200 à 3 516 vidéos par jeu de données, souvent une seule note finale par vidéo
 
-[Mercier et Heiniger]{.petit}
-:::
+## 4 stratégies pour contrer la subjectivité
 
-::: {.carte}
-[Biais]{.h}
-National, de position, de conformité, de réputation
-
-[Emerson et al. : JO 2000]{.petit}
-:::
-
-::: {.carte .claire}
-[Données rares]{.h}
-200 à 3 516 vidéos par jeu de données
-
-[une seule note par vidéo]{.petit}
-:::
-::::
-
-<br>
-
-::: {.fragment}
-[Une note est une **opinion agrégée**.]{.grand}
-:::
-
-::: notes
-Orateur : Aurélien.
-
-Deuxième source de subjectivité : les juges. Leur jugement est bruité : Mercier et Heiniger, sur quatre années de compétitions de gymnastique, montrent que les juges sont plus précis sur les meilleures performances que sur les moyennes.
-
-Il est aussi biaisé : biais national, de position dans l'ordre de passage, de conformité, de réputation. Aux JO de 2000, des juges de plongeon ont favorisé les plongeurs de leur pays (Emerson et al.). Mercier et Heiniger nuancent : l'agrégation de plusieurs juges tempère ces biais.
-
-Enfin, les données sont rares : de 200 à 3 516 vidéos par jeu de données, loin des centaines de milliers d'extraits de la reconnaissance d'action.
-
-[Clic] Une note est donc une opinion agrégée, et c'est elle que le modèle doit apprendre.
-:::
-
-## De la vidéo à la note
-
-<br>
-
-::: {.chaine}
-[Vidéo]{.bloc .t1}
-[→]{.fleche}
-[Backbone<small>extrait le mouvement</small>]{.bloc .t2}
-[→]{.fleche}
-[Neck<small>relie les moments</small>]{.bloc .t3}
-[→]{.fleche}
-[Tête<small>produit la note</small>]{.bloc .t4}
-[→]{.fleche}
-[100,70]{.bloc .t5}
-:::
-
-<br>
-
-::: {.fragment}
-[Pré-entraîné à **reconnaître** des actions, puis adapté à **noter**]{.accent}
-:::
-
-::: notes
-Orateur : Aurélien.
-
-Presque tous les modèles partagent cette chaîne. Un backbone, I3D ou Video Swin, transforme la vidéo en caractéristiques numériques. Un module intermédiaire, le neck, relie les moments du mouvement entre eux. Une tête produit la note.
-
-[Clic] Comme les jeux notés sont trop petits, le backbone est pré-entraîné à classer des actions, sur Kinetics-400, puis adapté à la notation. Ce changement de tâche a un coût : le décor, bon indice pour reconnaître une action, est aussi lié à la note. Une finale olympique ne se déroule pas dans la même piscine qu'une compétition régionale : c'est un raccourci.
-:::
-
-## Évaluer : le SRCC compare des classements
-
-```{=html}
-<div class="r-stack">
-<img class="fragment fade-out" data-fragment-index="1" src="figures/srcc-biais-0.png" width="1000">
-<img class="fragment current-visible" data-fragment-index="1" src="figures/srcc-biais-1.png" width="1000">
-<img class="fragment current-visible" data-fragment-index="2" src="figures/srcc-biais-2.png" width="1000">
-<img class="fragment" data-fragment-index="3" src="figures/srcc-biais-3.png" width="1000">
-</div>
-```
-
-::: {.fragment fragment-index="3"}
-Le SRCC ne bouge pas : on le complète par une **erreur relative (rMSE)**.
-:::
-
-::: notes
-Orateur : Aurélien.
-
-La mesure standard est le SRCC, la corrélation de rang de Spearman : elle compare le classement des plongeons par le modèle à celui des juges. 1 si les classements sont identiques, 0 sans lien, −1 inversés.
-
-Ici, un exemple fictif : le modèle intervertit deux plongeons sur huit, SRCC 0,976.
-
-[Clics] On décale maintenant toutes les prédictions de 10, 20, puis 30 points vers le bas. Le classement ne change pas, donc le SRCC reste à 0,976. L'erreur relative, elle, explose.
-
-Le SRCC ne voit pas un modèle qui sous-estime toutes les notes. On le complète donc par la rMSE. La FIG a fait le même constat pour évaluer ses propres juges.
-:::
-
-## Quatre stratégies face à la subjectivité
-
-<br>
-
-::: {.cartes}
+::: {.cartes style="margin-top: 0; font-size: 0.8em;"}
 ::: {.carte .bandeau}
 [1]{.num}
-[Assouplir]{.h}
-[viser une distribution, pas un nombre]{.texte}
+[Assouplir l'étiquette]{.h}
 :::
 
 ::: {.carte .bandeau}
 [2]{.num}
-[Comparer]{.h}
-[noter par rapport à une référence]{.texte}
+[Comparer avec une vidéo de référence]{.h}
 :::
 
 ::: {.carte .bandeau}
 [3]{.num}
 [Suivre le règlement]{.h}
-[séparer difficulté et exécution]{.texte}
 :::
 
 ::: {.carte .bandeau}
 [4]{.num}
 [Expliquer]{.h}
-[justifier la note]{.texte}
-:::
-::::
-
-::: notes
-Orateur : Aurélien.
-
-Nous classons les modèles non par architecture, mais selon l'endroit où ils traitent la subjectivité : dans le flou de l'étiquette, dans la difficulté d'un jugement absolu, dans la structure du règlement, ou dans l'opacité du verdict. Elles sont apparues dans cet ordre : 2020, 2021, puis 2022 à 2026. Les familles ne sont pas exclusives.
-
-Un point commun : aucun gain cité ne s'accompagne d'un test montrant qu'il ne tient pas au hasard, et la plupart sont du même ordre que la variation d'un entraînement à l'autre.
-:::
-
-## [1]{.num} Assouplir l'étiquette
-
-```{=html}
-<div class="r-stack">
-<img class="fragment fade-out" data-fragment-index="1" src="figures/etiquette-souple-0.png" width="960">
-<img class="fragment current-visible" data-fragment-index="1" src="figures/etiquette-souple-1.png" width="960">
-<img class="fragment" data-fragment-index="2" src="figures/etiquette-souple-2.png" width="960">
-</div>
-```
-
-[USDL · MUSDL · DAE]{.discret}
-
-::: notes
-Orateur : Aurélien.
-
-Le panel a donné 100,70. Un modèle classique vise ce nombre exact. Mais ce nombre est une opinion bruitée : un autre panel aurait pu donner un peu plus ou un peu moins.
-
-[Clic] L'idée d'USDL : ne pas reproduire ce jugement à l'identique, mais viser une cloche centrée sur 100,70. Le modèle apprend qu'une note voisine n'est pas une erreur grave.
-
-[Clic] Le réseau prédit lui aussi une cloche, et la perte, la divergence KL, mesure l'écart entre les deux.
-
-MUSDL va plus loin : une cloche par juge, puis la règle officielle pour obtenir la note finale. DAE fait prédire au réseau son propre doute.
-
-Apport, sans DD : +0,016 de SRCC sur MTL-AQA, +0,063 sur AQA-7. Limite : remplacer la cloche par un triangle change le résultat d'au plus 0,013 ; l'effet tient peut-être à un simple lissage. Et MUSDL reçoit les notes triées : la branche k apprend la k-ième note, pas un juge. La stratégie atténue le bruit sans le corriger.
-:::
-
-## [2]{.num} Comparer à une vidéo de référence
-
-:::: {.columns}
-::: {.column width="50%" .plongeon}
-![](figures/plongeon-net.svg){fig-align="center"}
-
-::: {.legende}
-**Référence** · même DD<br>note connue : 82,00
-:::
-:::
-
-::: {.column width="50%" .plongeon}
-![](figures/plongeon-eclabousse.svg){fig-align="center"}
-
-::: {.legende}
-**Plongeon à noter**<br>note : ?
-:::
 :::
 ::::
 
 ::: {.fragment}
+![](figures/strategies.svg){fig-align="center" width="1080"}
+:::
+
+::: notes
+Orateur : Aurélien.
+
+Nous classons les modèles non par architecture, mais selon l'endroit où ils traitent la subjectivité : dans l'étiquette, dans la difficulté d'un jugement absolu, dans la structure du règlement, ou dans l'opacité du verdict.
+
+[Clic] La figure montre où chaque stratégie agit sur la chaîne : la façon d'apprendre l'étiquette (1), la comparaison dans la tête (2), la structure du réseau ou de ses entrées (3), la sortie (4). Les familles ne sont pas exclusives : chaque méthode est classée selon son apport principal.
+:::
+
+## [1]{.num} Assouplir l'étiquette
+
+:::: {.columns style="font-size: 0.72em;"}
+::: {.column width="44%"}
+**Problème**
+
+- Notes des 7 juges (sur 10) :<br>[9,5]{.barre} [9,0]{.barre} **9,0 · 9,0 · 8,5** [8,0]{.barre} [7,5]{.barre}
+- Note finale = (9,0 + 9,0 + 8,5) × 3,8 (DD) = **100,70**
+
+**Idée** : apprendre une distribution autour de la note plutôt qu'un nombre
+:::
+
+::: {.column width="56%"}
+```{=html}
+<div class="r-stack">
+<img class="fragment fade-out" data-fragment-index="1" src="figures/etiquette-souple-0.png" width="660">
+<img class="fragment current-visible" data-fragment-index="1" src="figures/etiquette-souple-1.png" width="660">
+<img class="fragment" data-fragment-index="2" src="figures/etiquette-souple-2.png" width="660">
+</div>
+```
+:::
+::::
+
+::: {.cartes style="font-size: 0.62em; margin-top: 0.4em;"}
+::: {.carte}
+[Exemple]{.h}
+USDL (2020) ; MUSDL utilise les 7 notes de juges ; DAE apprend aussi la largeur de la cloche
+:::
+
+::: {.carte}
+[Apport (sans DD)]{.h}
++0,016 de SRCC sur MTL-AQA ; +0,063 sur AQA-7, plus petit et plus varié
+:::
+
+::: {.carte .claire}
+[Limite]{.h}
+Remplacer la cloche par un triangle change le résultat d'au plus 0,013
+:::
+::::
+
+::: notes
+Orateur : Aurélien.
+
+Première stratégie : assouplir l'étiquette. Les sept juges donnent sept notes différentes, de 7,5 à 9,5. On écarte les deux plus hautes et les deux plus basses, pour limiter l'influence des notes extrêmes. On additionne les trois notes restantes, puis on multiplie par le coefficient de difficulté, ici 3,8 : on obtient 100,70.
+
+Mais les juges ne sont pas d'accord : un autre panel aurait pu donner 98 ou 103. Plutôt que de faire apprendre 100,70 au centième près, on apprend au modèle une distribution, une cloche centrée sur 100,70.
+
+[Clics] Le réseau prédit lui aussi une cloche, et on compare les deux.
+
+USDL place cette cloche sur la note finale. MUSDL en place une sur chacune des sept notes de juges, puis applique la règle du plongeon. DAE apprend en plus la largeur de la cloche, c'est-à-dire son propre doute sur chaque vidéo.
+
+Par rapport à une régression classique, le gain est léger sur un grand jeu de données, MTL-AQA, et plus net sur un petit, AQA-7. Limite : remplacer la cloche par un triangle change le résultat d'au plus 0,013. Le gain vient donc peut-être d'un simple lissage de la note, plutôt que d'une vraie modélisation des juges.
+:::
+
+## [2]{.num} Comparer avec une vidéo de référence
+
+::: {style="font-size: 0.75em;"}
+**Problème** : donner une note absolue est difficile ; dire lequel de deux plongeons est meilleur, et de combien, est plus facile
+
+**Idée** : prédire l'écart avec une vidéo de référence dont la note est connue
+:::
+
+::: {.fragment}
 ::: {.chaine}
-[82,00<small>note de la référence</small>]{.bloc .t2}
+[100,70<small>référence (DD 3,8)</small>]{.bloc .t2}
 [+]{.fleche}
-[−6,40<small>écart prédit</small>]{.bloc .t4}
+[−5,70<small>écart prédit</small>]{.bloc .t4}
 [=]{.fleche}
-[75,60<small>note prédite</small>]{.bloc .t5}
+[95,00<small>note prédite</small>]{.bloc .t5}
 :::
 
 [Exemple fictif]{.fictif}
 :::
 
+::: {.cartes style="font-size: 0.62em; margin-top: 0.2em;"}
+::: {.carte}
+[Exemple]{.h}
+CoRe (2021) : moyenne sur 10 références
+:::
+
+::: {.carte}
+[Apport (avec DD)]{.h}
+0,9512 sur MTL-AQA, contre 0,9273 pour MUSDL, soit +0,024
+:::
+
+::: {.carte .claire}
+[Limite]{.h}
+La référence a été notée par un panel : les erreurs des juges passent dans la prédiction
+:::
+::::
+
 ::: notes
-Orateur : Aurélien (dernière slide d'Aurélien).
+Orateur : Aurélien.
 
-Juger dans l'absolu est difficile ; comparer est plus facile. CoRe choisit une vidéo de référence de même DD, dont la note est connue, ici 82.
+Pour un juge, dire "ce plongeon vaut 95" est difficile ; dire "il est un peu moins bon que celui-là" est plus facile.
 
-[Clic] Le modèle ne prédit pas la note : il prédit l'écart entre les deux plongeons. Ici, l'entrée dans l'eau est inclinée et éclabousse : écart négatif. Note prédite = note de la référence + écart. Au test, CoRe utilise dix références et moyenne les estimations. T²CR fait la même chose sur deux échelles de temps.
+[Clic] CoRe fait pareil : il prend un plongeon de même difficulté dont la note est connue, et ne prédit que la différence. Comme le DD est le même, l'écart ne porte que sur l'exécution. Au test, il tire dix références au hasard parmi les plongeons d'entraînement de même DD, et la note finale est la moyenne des dix notes estimées.
 
-Apport : avec DD, CoRe annonce 0,9512 sur MTL-AQA, contre 0,9273 pour MUSDL.
+Limite : la référence a été notée par un panel, donc ses erreurs se transmettent. Moyenner dix références réduit le bruit, mais pas les biais que toutes ces notes partagent.
 
-Limites : la référence a été notée par un panel, ses erreurs se transmettent. À notre sens, moyenner dix références réduit le bruit, pas les biais partagés. Un modèle simple qui connaît le DD fait déjà 0,9381. Et le coût : environ 47 heures d'entraînement contre 11 pour MUSDL.
+En réserve : un modèle simple qui connaît le DD fait déjà 0,9381 (la comparaison n'ajoute que 0,0109), et CoRe coûte environ 47 h d'entraînement, contre 11 pour MUSDL.
 
 Je passe la parole à Ilan pour la troisième stratégie.
 :::
