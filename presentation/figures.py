@@ -213,9 +213,8 @@ def benchmark():
         hi = max(val[(m, jeu)][0] + val[(m, jeu)][1] for m in methodes)
         marge = (hi - lo) * 0.08
         ax.set_xlim(lo - marge, min(1, hi + marge))
-        ax.set_title(jeu, fontsize=14, pad=36)
-        ax.text(0.5, 1.115, SPORT[jeu], transform=ax.transAxes, ha="center", fontsize=11, color=TEXTE2)
-        ax.text(0.5, 1.025, f"meilleur : {nom(meilleur)}", transform=ax.transAxes, ha="center", fontsize=11, color=VIOLET)
+        ax.set_title(jeu, fontsize=14, pad=22)
+        ax.text(0.5, 1.03, SPORT[jeu], transform=ax.transAxes, ha="center", fontsize=11, color=TEXTE2)
         ax.grid(axis="y", visible=False)
         ax.tick_params(axis="x", labelsize=12)
         virgules(ax, y=False)
