@@ -218,9 +218,10 @@ Au bout de la chaîne, le modèle apprend donc à imiter ce panel.
 - Les sports ont des règles de notation différentes
 - Peu de données : de 200 à 3 516 vidéos par jeu de données, souvent une seule note finale par vidéo
 
-## 4 stratégies pour contrer la subjectivité
+## 4 stratégies pour contrer la subjectivité {.aere}
 
-::: {.cartes style="margin-top: 0; font-size: 0.8em;"}
+::::: {.corps}
+::: {.cartes style="margin-top: 0; font-size: 1.05em;"}
 ::: {.carte .bandeau}
 [1]{.num}
 [Assouplir l'étiquette]{.h}
@@ -241,17 +242,14 @@ Au bout de la chaîne, le modèle apprend donc à imiter ce panel.
 [Expliquer]{.h}
 :::
 ::::
-
-::: {.fragment}
-![](figures/strategies.svg){fig-align="center" width="1080"}
-:::
+:::::
 
 ::: notes
 Orateur : Aurélien.
 
 Nous classons les modèles non par architecture, mais selon l'endroit où ils traitent la subjectivité : dans l'étiquette, dans la difficulté d'un jugement absolu, dans la structure du règlement, ou dans l'opacité du verdict.
 
-[Clic] La figure montre où chaque stratégie agit sur la chaîne : la façon d'apprendre l'étiquette (1), la comparaison dans la tête (2), la structure du réseau ou de ses entrées (3), la sortie (4). Les familles ne sont pas exclusives : chaque méthode est classée selon son apport principal.
+Les familles ne sont pas exclusives : chaque méthode est classée selon son apport principal.
 :::
 
 ## [1]{.num} Assouplir l'étiquette
@@ -270,8 +268,7 @@ Nous classons les modèles non par architecture, mais selon l'endroit où ils tr
 ```{=html}
 <div class="r-stack">
 <img class="fragment fade-out" data-fragment-index="1" src="figures/etiquette-souple-0.png" width="660">
-<img class="fragment current-visible" data-fragment-index="1" src="figures/etiquette-souple-1.png" width="660">
-<img class="fragment" data-fragment-index="2" src="figures/etiquette-souple-2.png" width="660">
+<img class="fragment" data-fragment-index="1" src="figures/etiquette-souple-1.png" width="660">
 </div>
 ```
 :::
@@ -301,7 +298,7 @@ Première stratégie : assouplir l'étiquette. Les sept juges donnent sept notes
 
 Mais les juges ne sont pas d'accord : un autre panel aurait pu donner 98 ou 103. Plutôt que de faire apprendre 100,70 au centième près, on apprend au modèle une distribution, une cloche centrée sur 100,70.
 
-[Clics] Le réseau prédit lui aussi une cloche, et on compare les deux.
+[Clic] Le réseau prédit lui aussi une cloche, et on compare les deux.
 
 USDL place cette cloche sur la note finale. MUSDL en place une sur chacune des sept notes de juges, puis applique la règle du plongeon. DAE apprend en plus la largeur de la cloche, c'est-à-dire son propre doute sur chaque vidéo.
 
