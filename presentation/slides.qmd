@@ -1,5 +1,5 @@
 ---
-title: "Apprendre de juges imparfaits"
+title: "Comment les modèles d'évaluation de la qualité d'action gèrent la subjectivité de la notation sportive"
 author: "Ilan Springenfeld et Aurélien Boyer"
 institute: "HES-SO Master"
 lang: fr
